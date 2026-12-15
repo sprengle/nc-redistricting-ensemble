@@ -75,5 +75,16 @@
   "ens_median_D": 9.0,
   "ens_p5_D": 8.0,
   "ens_p95_D": 10.0
- }
+ },
+ "ess_R_seats_pres24_total": 784,
+ "ess_min_any_stat_total": 519,
+ "n_elections_upper95_below5": 12,
+ "n_elections_point_below5": 13,
+ "upper95_pres24": 1.35,
+ "sens_n_plans": 50000,
+ "sens_splits_median": 23.0,
+ "sens_mean_R_pres24": 8.69,
+ "sens_pct_ge_enacted_pres24": 0.39,
+ "sens_n_elections_below5pct": 13,
+ "sens_max_pct_ge_enacted_11R": 4.43
 }

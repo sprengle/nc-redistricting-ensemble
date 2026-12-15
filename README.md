@@ -2,15 +2,15 @@
 
 **[View the full report →](https://sprengle.github.io/nc-redistricting-ensemble/)** &nbsp;·&nbsp; **[One-page summary (PDF)](docs/NC_Redistricting_One_Pager.pdf)**
 
-Prepared by Scott Prengle, Raleigh, NC · December 2026
+Prepared by Scott Prengle, Raleigh, NC · December 2026 · Version 1.1 ([changelog](CHANGELOG.md))
 
 ![Seats won under 14 statewide contests: enacted map vs neutral ensemble](results/fig3_all_elections.png)
 
-This repository contains everything needed to check, reproduce or extend an ensemble analysis of North Carolina's 2025 enacted congressional map (S.L. 2023-145 as amended by S249, ratified October 22, 2025). It uses only public data and open-source software.
+This repository contains everything needed to check, reproduce or extend an ensemble analysis of North Carolina's 2025 enacted congressional map (S.L. 2023-145 as amended by S.L. 2025-95 / Senate Bill 249, ratified October 22, 2025). It uses only public data and open-source software.
 
 ## The finding in one paragraph
 
-A Markov-chain sampler (GerryChain ReCom) drew 100,000 congressional plans using only equal population (±1%), contiguity and county preservation. No partisan or racial data was used to draw. Every plan, plus the enacted one, was scored on 14 statewide elections (2016–2024). On 2024 presidential votes (51.6% R statewide), the enacted map produces 11 R of 14 seats. The neutral plans average 8.7, and 0.55% of them reach 11. In 13 of 14 elections, the enacted map's seat count exceeds that of at least 95% of the neutral plans. The neutral plans split the same number of counties (median 12 vs 12), and 99% are more compact by cut-edge count.
+A Markov-chain sampler (GerryChain ReCom) drew 100,000 congressional plans using only equal population (±1%), contiguity and county preservation. No partisan or racial data was used to draw. Every plan, plus the enacted one, was scored on 14 statewide elections (2016–2024). On 2024 presidential votes (51.6% R statewide), the enacted map produces 11 R of 14 seats. The neutral plans average 8.7, and 0.55% of them reach 11 (95% upper bound 1.35%, accounting for correlation between consecutive plans). In 13 of 14 elections, the enacted map's seat count exceeds that of at least 95% of the neutral plans; in 12 of them this holds even at the upper end of the uncertainty range. The result is unchanged under a looser county-preservation setting. The neutral plans split the same number of counties (median 12 vs 12), and 99% are more compact by cut-edge count.
 
 ## Start here
 
@@ -52,6 +52,16 @@ python scripts/one_pager.py                 # writes docs/NC_Redistricting_One_P
 
 Arguments: random seed, recorded steps, burn-in steps, output file. Different seeds or library versions produce slightly different decimals but the same conclusions. The two shipped chains average 8.64 and 8.72 R seats on 2024 presidential votes.
 
+**Sensitivity run (about 10 minutes).** A looser county-preservation penalty, as reported in the method section:
+
+```
+COUNTY_SURCHARGE=0.5 python scripts/run_ensemble.py 33 25000 5000 results/ensemble_cs05/chain_33.npz
+COUNTY_SURCHARGE=0.5 python scripts/run_ensemble.py 44 25000 5000 results/ensemble_cs05/chain_44.npz
+python scripts/analyze.py
+```
+
+`analyze.py` picks up the sensitivity chains automatically if they exist, and also writes `results/effective_sample_size.csv`.
+
 ## What each script does
 
 | Script | Purpose |
@@ -73,6 +83,7 @@ Arguments: random seed, recorded steps, burn-in steps, output file. Different se
 - Voting Rights Act requirements, incumbent residence and communities of interest are not modeled.
 - Statewide contests stand in for congressional voting. Candidate effects and turnout differ.
 - The seats–votes curve assumes a uniform statewide swing.
+- Consecutive plans in a ReCom chain are correlated. The 100,000 recorded plans are worth roughly 500–1,000 independent samples depending on the statistic (`results/effective_sample_size.csv`); the tail-share upper bounds in `results/seats_by_election.csv` account for this.
 - The ensemble is a reference distribution of plans that follow the stated neutral criteria. It isn't a claim that any one plan is "the" fair map.
 - The map images use 2010 precinct shapes matched to 2020 precinct codes, for display only. All statistics use 2020 precinct data.
 

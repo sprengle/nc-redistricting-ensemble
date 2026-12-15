@@ -36,7 +36,7 @@ doc.addPageTemplates([PageTemplate(frames=[Frame(doc.leftMargin, doc.bottomMargi
 story = [
     Paragraph("NC's 2025 Congressional Map vs. 100,000 Neutral Maps", title),
     Spacer(1, 3),
-    Paragraph("An independent quantitative test using public data &nbsp;·&nbsp; Scott Prengle, Raleigh &nbsp;·&nbsp; December 2026", dek),
+    Paragraph("An independent quantitative test using public data &nbsp;·&nbsp; Scott Prengle, Raleigh &nbsp;·&nbsp; December 2026 (v1.1)", dek),
     Spacer(1, 9),
 ]
 
@@ -60,14 +60,14 @@ story += [Image(f"{RES}/fig3_all_elections.png", width=img_w, height=img_w * 690
 
 story += [Paragraph("What the test shows", h2)]
 for b in [
-    "<b>A consistent outlier.</b> In 13 of 14 statewide elections from 2016 to 2024, the enacted map gives Republicans 11 seats. "
-    "That's more than at least 95% of neutral maps produce.",
+    "<b>A consistent outlier.</b> In 13 of 14 statewide elections from 2016 to 2024, the enacted map gives Republicans 11 seats, "
+    f"more than at least 95% of neutral maps produce. In {S['n_elections_upper95_below5']} of them that holds even allowing for sampling uncertainty.",
     "<b>Not explained by the state's own criteria.</b> Neutral maps split the same number of counties (12), "
     f"and {S['pct_ens_cut_le_enacted']:.0f}% of them are more compact.",
     "<b>Fair isn't proportional.</b> Neutral maps still lean modestly Republican, 8 to 9 seats on 2024 votes, "
     "because Democratic voters cluster in cities. Fair lines let seats follow votes. They don't guarantee a split.",
     "<b>Fragile by design.</b> The map holds Democrats to 3 seats anywhere from 36% to 52% of the statewide vote, "
-    "then collapses in a wave. In November 2026 it did: unofficial results show roughly 10 D, 4 R.",
+    "then collapses in a wave. In November 2026 it did: after recounts, North Carolina elected 11 Democrats and 3 Republicans.",
 ]:
     story.append(Paragraph(b, bullet, bulletText="•"))
 
@@ -83,9 +83,9 @@ for b in [
 story += [Spacer(1, 5), Paragraph(
     "<b>Method.</b> 2020-census precinct data (2,666 VTDs) and 14 statewide elections, from Dave's Redistricting App's public dataset. "
     "Neutral maps: GerryChain ReCom, an open-source Markov-chain sampler, two independent 50,000-step chains, constrained only by equal population (±1%), "
-    "contiguity and county preservation. No partisan or racial data used to draw. The enacted map was rebuilt from the bill text (S.L. 2023-145, S249) and "
+    "contiguity and county preservation. No partisan or racial data used to draw; results hold under a looser county setting. Enacted map rebuilt from bill text (S.L. 2023-145, 2025-95); it "
     "reproduces published figures. Not modeled: Voting Rights Act, incumbency, communities of interest. Method follows <i>Common Cause v. Lewis</i> (2019). "
-    "Full report and code available on request.", small)]
+    "Full report, code and data: github.com/sprengle/nc-redistricting-ensemble", small)]
 
 doc.build(story)
 print("ok")

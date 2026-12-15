@@ -85,6 +85,9 @@ def assign(plan, all_geoids):
         for g in by_county[FIPS[county]]:
             assignment[g] = dists[0]
     for g, lst in cand.items():
+        # A VTD listed whole (no blocks) in more than one district means malformed bill text: fail loudly.
+        n_whole = sum(1 for _, w in lst if w == float("inf"))
+        assert n_whole <= 1, f"VTD {g} listed whole in more than one district: {lst}"
         best = max(lst, key=lambda t: t[1])
         assignment[g] = best[0]
     return assignment, cand

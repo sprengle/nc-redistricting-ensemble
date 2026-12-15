@@ -1,0 +1,15 @@
+election,enacted2025_R,main_mean_R (penalty 1.0),sens_mean_R (penalty 0.5),main_pct_ge_enacted,sens_pct_ge_enacted
+2016 President,11,8.32,8.41,0.36,0.61
+2016 Senate,11,9.05,9.17,4.25,4.43
+2016 Governor,11,7.88,7.96,0.0,0.0
+2016 Atty Gen,11,7.44,7.43,0.0,0.0
+2020 President,11,8.27,8.29,0.16,0.17
+2020 Senate,11,8.21,8.27,0.14,0.16
+2020 Governor,11,6.66,6.67,0.0,0.0
+2020 Atty Gen,11,7.55,7.61,0.01,0.0
+2022 Senate,11,8.94,8.9,1.2,0.93
+2024 President,11,8.68,8.69,0.55,0.39
+2024 Governor,1,2.78,2.67,100.0,99.98
+2024 Atty Gen,11,7.65,7.68,0.0,0.0
+2024 Lt Gov,11,7.68,7.73,0.0,0.04
+2024 Sec of State,11,7.37,7.44,0.0,0.0

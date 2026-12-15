@@ -1,0 +1,9 @@
+chain,statistic,plans,autocorr_time,effective_sample_size
+chain_11.npz,"R seats, 2024 President",50000,97.9,510
+chain_11.npz,"Median-district D share, 2024 President",50000,96.6,517
+chain_11.npz,County splits,50000,201.4,248
+chain_11.npz,Cut edges,50000,204.0,245
+chain_22.npz,"R seats, 2024 President",50000,182.4,274
+chain_22.npz,"Median-district D share, 2024 President",50000,131.0,381
+chain_22.npz,County splits,50000,160.6,311
+chain_22.npz,Cut edges,50000,181.9,274

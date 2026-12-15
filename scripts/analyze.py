@@ -49,8 +49,6 @@ statewide = {e: demo[f"E_{e}_Dem"].sum() / (demo[f"E_{e}_Dem"].sum() + demo[f"E_
 rows = []
 for e in ELECTIONS:
     rseats = (ens[e] < 0.5).sum(1)
-    for col in ["cd2025", "cd2023"]:
-        pass
     r25 = int((enacted["cd2025"][e] < 0.5).sum())
     r23 = int((enacted["cd2023"][e] < 0.5).sum())
     rows.append({"election": LABEL[e], "statewide_dem_pct": round(100 * statewide[e], 1),
@@ -163,7 +161,8 @@ stats = {"n_plans": int(N), "n_chains": len(files),
          "percentiles_pres24": pct["24_PRES"],
          # chain convergence check: per-chain mean R seats (2024 PRES)
          "per_chain_mean_R_pres24": [float((z["24_PRES"] < 0.5).sum(1).mean()) for z in Z]}
-json.dump(stats, open(f"{OUT}/stats.json", "w"), indent=1)
+with open(f"{OUT}/stats.json", "w") as fh:
+    json.dump(stats, fh, indent=1)
 print(json.dumps(stats, indent=1))
 
 # ---------- Fig 6: seats-votes curve via uniform swing on 2024 presidential baseline ----------
@@ -192,5 +191,93 @@ sv = pd.DataFrame({"statewide_dem_pct": sw_state.round(2), "enacted_D_seats": en
 sv.to_csv(f"{OUT}/seats_votes_curve.csv", index=False)
 stats["seats_votes_at_50"] = sv.iloc[(sv.statewide_dem_pct - 50).abs().argmin()].to_dict()
 stats["seats_votes_at_55"] = sv.iloc[(sv.statewide_dem_pct - 55).abs().argmin()].to_dict()
-json.dump(stats, open(f"{OUT}/stats.json", "w"), indent=1)
+with open(f"{OUT}/stats.json", "w") as fh:
+    json.dump(stats, fh, indent=1)
 print(sv.iloc[::4].to_string(index=False))
+
+# ---------- Autocorrelation / effective sample size (per chain) ----------
+def ess_geyer(x):
+    """Effective sample size via Geyer's initial positive sequence on the autocorrelation function."""
+    x = np.asarray(x, float)
+    n = len(x)
+    if x.std() == 0:
+        return float(n), 1.0
+    xc = x - x.mean()
+    f = np.fft.rfft(xc, n=2 * n)
+    acf = np.fft.irfft(f * np.conj(f))[:n] / (xc.var() * n)
+    tau, k = 1.0, 1
+    while k + 1 < n:
+        pair = acf[k] + acf[k + 1]
+        if pair <= 0:
+            break
+        tau += 2 * pair
+        k += 2
+    return float(n / tau), float(tau)
+
+ess_rows = []
+for f, z in zip(files, Z):
+    series = {"R seats, 2024 President": (z["24_PRES"] < 0.5).sum(1),
+              "Median-district D share, 2024 President": z["24_PRES"][:, 6],
+              "County splits": z["splits"],
+              "Cut edges": z["cut"]}
+    for name, x in series.items():
+        e, tau = ess_geyer(x)
+        ess_rows.append({"chain": _os.path.basename(f), "statistic": name, "plans": len(x),
+                         "autocorr_time": round(tau, 1), "effective_sample_size": int(e)})
+ess_df = pd.DataFrame(ess_rows)
+ess_df.to_csv(f"{OUT}/effective_sample_size.csv", index=False)
+print(ess_df.to_string(index=False))
+stats["ess_R_seats_pres24_total"] = int(ess_df[ess_df.statistic == "R seats, 2024 President"].effective_sample_size.sum())
+stats["ess_min_any_stat_total"] = int(ess_df.groupby("statistic").effective_sample_size.sum().min())
+
+# ---------- Uncertainty of tail shares, using effective sample size ----------
+# For each election: ESS of that election's R-seat series (summed across chains), then an approximate
+# 95% upper bound on the share of neutral plans with >= the enacted map's R seats.
+# p > 0: Wilson score upper bound with n = ESS.  p == 0: "rule of three" upper bound 3/ESS.
+ub_rows = []
+for e in ELECTIONS:
+    r25 = int((enacted["cd2025"][e] < 0.5).sum())
+    ess_e = sum(ess_geyer((z[e] < 0.5).sum(1))[0] for z in Z)
+    p_hat = float(((ens[e] < 0.5).sum(1) >= r25).mean())
+    if p_hat == 0:
+        ub = 3.0 / ess_e
+    else:
+        zc = 1.96; n = ess_e
+        ub = (p_hat + zc**2/(2*n) + zc*np.sqrt(p_hat*(1-p_hat)/n + zc**2/(4*n**2))) / (1 + zc**2/n)
+    ub_rows.append({"election": LABEL[e], "ess_R_seats": int(ess_e), "upper95_pct_ge_enacted": round(100 * min(ub, 1.0), 2)})
+ub_df = pd.DataFrame(ub_rows)
+seats = seats.merge(ub_df, on="election")
+seats.to_csv(f"{OUT}/seats_by_election.csv", index=False)
+print(seats[["election", "enacted2025_R", "pct_ensemble_R_ge_enacted2025", "ess_R_seats", "upper95_pct_ge_enacted"]].to_string(index=False))
+m11 = seats.enacted2025_R >= 11
+stats["n_elections_upper95_below5"] = int((m11 & (seats.upper95_pct_ge_enacted < 5)).sum())
+stats["n_elections_point_below5"] = int((m11 & (seats.pct_ensemble_R_ge_enacted2025 < 5)).sum())
+stats["upper95_pres24"] = float(seats[seats.election == "2024 President"].upper95_pct_ge_enacted.iloc[0])
+
+# ---------- Sensitivity: looser county-preservation penalty (0.5) ----------
+sens_files = sorted(glob.glob(_os.path.join(ROOT, "results", "ensemble_cs05", "chain_*.npz")))
+if sens_files:
+    Zs = [np.load(f) for f in sens_files]
+    sens = {k: np.concatenate([z[k] for z in Zs]) for k in Zs[0].files}
+    rows = []
+    for e in ELECTIONS:
+        r25 = int((enacted["cd2025"][e] < 0.5).sum())
+        rs_main = (ens[e] < 0.5).sum(1)
+        rs_s = (sens[e] < 0.5).sum(1)
+        rows.append({"election": LABEL[e], "enacted2025_R": r25,
+                     "main_mean_R (penalty 1.0)": round(rs_main.mean(), 2),
+                     "sens_mean_R (penalty 0.5)": round(rs_s.mean(), 2),
+                     "main_pct_ge_enacted": round(100 * (rs_main >= r25).mean(), 2),
+                     "sens_pct_ge_enacted": round(100 * (rs_s >= r25).mean(), 2)})
+    sdf = pd.DataFrame(rows)
+    sdf.to_csv(f"{OUT}/sensitivity_county_penalty.csv", index=False)
+    print(sdf.to_string(index=False))
+    p24 = sdf[sdf.election == "2024 President"].iloc[0]
+    stats["sens_n_plans"] = int(len(sens["cut"]))
+    stats["sens_splits_median"] = float(np.median(sens["splits"]))
+    stats["sens_mean_R_pres24"] = float(p24["sens_mean_R (penalty 0.5)"])
+    stats["sens_pct_ge_enacted_pres24"] = float(p24["sens_pct_ge_enacted"])
+    stats["sens_n_elections_below5pct"] = int(((sdf.sens_pct_ge_enacted < 5) & (sdf.enacted2025_R >= 11)).sum())
+    stats["sens_max_pct_ge_enacted_11R"] = float(sdf[sdf.enacted2025_R >= 11].sens_pct_ge_enacted.max())
+with open(f"{OUT}/stats.json", "w") as fh:
+    json.dump(stats, fh, indent=1)
