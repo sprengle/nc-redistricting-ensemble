@@ -36,7 +36,7 @@ doc.addPageTemplates([PageTemplate(frames=[Frame(doc.leftMargin, doc.bottomMargi
 story = [
     Paragraph("NC's 2025 Congressional Map vs. 100,000 Neutral Maps", title),
     Spacer(1, 3),
-    Paragraph("An independent quantitative test using public data &nbsp;·&nbsp; Scott Prengle, Raleigh &nbsp;·&nbsp; December 2026 (v1.1)", dek),
+    Paragraph("An independent quantitative test using public data &nbsp;·&nbsp; Scott Prengle, Raleigh &nbsp;·&nbsp; December 2026 (v1.2)", dek),
     Spacer(1, 9),
 ]
 
@@ -51,12 +51,11 @@ t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), PANEL), ("LINEAFTER", (0
                        ("RIGHTPADDING", (0, 0), (-1, -1), 8)]))
 story += [t, Spacer(1, 6)]
 
-img_w = W
+img_w = W * 0.9
 cap = ParagraphStyle("cap", fontName=H, fontSize=8.6, leading=10.6, textColor=MUTED)
 story += [Image(f"{RES}/fig3_all_elections.png", width=img_w, height=img_w * 690 / 1500), Spacer(1, 1),
-          Paragraph("Red diamonds: the enacted map. Gray bars: the range covering 95% of neutral maps. "
-                    "The one exception, the 2024 governor's race (a 57.8% Democratic landslide), shows the map's other weakness: "
-                    "it collapses to a single Republican seat, fewer than neutral maps give.", cap), Spacer(1, 2)]
+          Paragraph("Red diamonds: the enacted map. Gray bars: the middle 95% of neutral maps. "
+                    "The exception, the 2024 governor's race (57.8% D), shows its other weakness: it collapses to one Republican seat.", cap), Spacer(1, 2)]
 
 story += [Paragraph("What the test shows", h2)]
 for b in [
@@ -64,8 +63,11 @@ for b in [
     f"more than at least 95% of neutral maps produce. In {S['n_elections_upper95_below5']} of them that holds even allowing for sampling uncertainty.",
     "<b>Not explained by the state's own criteria.</b> Neutral maps split the same number of counties (12), "
     f"and {S['pct_ens_cut_le_enacted']:.0f}% of them are more compact.",
+    "<b>Built to avoid competition.</b> On 2024 presidential votes the enacted map has "
+    f"{S['comp_pres24_enacted_bins']['Competitive']} competitive district (45–55% D); neutral maps typically have "
+    f"{S['comp_pres24_neutral_median']:.0f}, and only {S['comp_pres24_pct_le_enacted']:.1f}% have as few.",
     "<b>Fair isn't proportional.</b> Neutral maps still lean modestly Republican, 8 to 9 seats on 2024 votes, "
-    "because Democratic voters cluster in cities. Fair lines let seats follow votes. They don't guarantee a split.",
+    "because Democratic voters cluster in cities. Fair lines let seats follow votes.",
     "<b>Fragile by design.</b> The map holds Democrats to 3 seats anywhere from 36% to 52% of the statewide vote, "
     "then collapses in a wave. In November 2026 it did: after recounts, North Carolina elected 11 Democrats and 3 Republicans.",
 ]:
@@ -81,11 +83,11 @@ for b in [
     story.append(Paragraph(b, bullet, bulletText="•"))
 
 story += [Spacer(1, 5), Paragraph(
-    "<b>Method.</b> 2020-census precinct data (2,666 VTDs) and 14 statewide elections, from Dave's Redistricting App's public dataset. "
-    "Neutral maps: GerryChain ReCom, an open-source Markov-chain sampler, two independent 50,000-step chains, constrained only by equal population (±1%), "
-    "contiguity and county preservation. No partisan or racial data used to draw; results hold under a looser county setting. Enacted map rebuilt from bill text (S.L. 2023-145, 2025-95); it "
-    "reproduces published figures. Not modeled: Voting Rights Act, incumbency, communities of interest. Method follows <i>Common Cause v. Lewis</i> (2019). "
-    "Full report, code and data: github.com/sprengle/nc-redistricting-ensemble", small)]
+    "<b>Method.</b> 2020-census precinct data (2,666 VTDs) and 14 statewide elections (Dave's Redistricting App). "
+    "Neutral maps: GerryChain ReCom, two independent 50,000-step chains, constrained only by equal population (±1%), "
+    "contiguity and county preservation. No partisan or racial data used to draw; results hold under a looser county setting. Enacted map rebuilt from the bill text (S.L. 2025-95). "
+    "Not modeled: Voting Rights Act, incumbency, communities of interest. "
+    "Report, code, data: github.com/sprengle/nc-redistricting-ensemble", small)]
 
 doc.build(story)
 print("ok")

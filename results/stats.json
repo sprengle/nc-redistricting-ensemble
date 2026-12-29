@@ -86,5 +86,84 @@
  "sens_mean_R_pres24": 8.69,
  "sens_pct_ge_enacted_pres24": 0.39,
  "sens_n_elections_below5pct": 13,
- "sens_max_pct_ge_enacted_11R": 4.43
+ "sens_max_pct_ge_enacted_11R": 4.43,
+ "comp_pres24_enacted_bins": {
+  "Safe R": 0,
+  "Lean R": 10,
+  "Competitive": 1,
+  "Lean D": 0,
+  "Safe D": 3
+ },
+ "comp_pres24_neutral_mean_bins": {
+  "Safe R": 2.97,
+  "Lean R": 2.56,
+  "Competitive": 4.75,
+  "Lean D": 1.11,
+  "Safe D": 2.61
+ },
+ "comp_pres24_neutral_median": 5.0,
+ "comp_pres24_neutral_p5_p95": [
+  3.0,
+  7.0
+ ],
+ "comp_pres24_pct_le_enacted": 0.316,
+ "comp_pres24_neutral_mode_share": {
+  "0": 0.0,
+  "1": 0.3,
+  "2": 3.2,
+  "3": 12.1,
+  "4": 26.6,
+  "5": 30.6,
+  "6": 19.3,
+  "7": 5.7,
+  "8": 2.1,
+  "9": 0.1
+ },
+ "comp_close_elections": [
+  "2016 President",
+  "2016 Senate",
+  "2020 President",
+  "2020 Senate",
+  "2022 Senate",
+  "2024 President"
+ ],
+ "comp_close_enacted_range": [
+  1,
+  2
+ ],
+ "comp_close_neutral_median_range": [
+  4.0,
+  5.0
+ ],
+ "comp_narrowD_elections": [
+  "2016 Governor",
+  "2016 Atty Gen",
+  "2020 Governor",
+  "2020 Atty Gen",
+  "2024 Atty Gen",
+  "2024 Lt Gov",
+  "2024 Sec of State"
+ ],
+ "comp_narrowD_enacted_range": [
+  4,
+  7
+ ],
+ "comp_narrowD_neutral_median_range": [
+  5.0,
+  6.0
+ ],
+ "comp_close_dem_pct_range": [
+  47.0,
+  49.3
+ ],
+ "comp_narrowD_dem_pct_range": [
+  50.1,
+  52.3
+ ],
+ "comp_avg_14_enacted": 4.14,
+ "comp_avg_14_neutral": 5.19,
+ "comp_gov24_enacted": 11,
+ "comp_gov24_neutral_median": 6.0,
+ "tossup_pres24_enacted": 0,
+ "tossup_pres24_neutral_mean": 1.66
 }

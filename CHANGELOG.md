@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.2 — December 29, 2026
+
+- New report section 5, "Built to avoid competitive districts": counts of safe, lean and competitive districts (45–55% Democratic) for the enacted map and the neutral ensemble across all 14 elections, with figure 7 (`results/fig7_competitive_districts.png`) and `results/competitive_districts_by_election.csv`.
+- Later report sections renumbered (seats–votes curve is now 6, traditional criteria 7, method 8).
+- One-pager gains a "Built to avoid competition" finding.
+- `analyze.py`: competitive-district analysis and figure 7. Earlier results unchanged.
+
 ## v1.1 — December 15, 2026
 
 Revised after an independent peer review. Core findings unchanged.

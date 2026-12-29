@@ -34,6 +34,7 @@ enc = S["enacted_dem_shares_pres24"]; med = S["ens_median_dem_shares_pres24"]
 dist_rows = "".join(f"<tr><td>{i+1}</td><td>{enc[i]:.1f}%</td><td>{med[i]:.1f}%</td><td>{pct_fmt(S['percentiles_pres24'][i])}</td></tr>"
                     for i in range(14))
 sv50, sv55 = S["seats_votes_at_50"], S["seats_votes_at_55"]
+cb24e, cb24n = S["comp_pres24_enacted_bins"], S["comp_pres24_neutral_mean_bins"]
 
 html = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -74,7 +75,7 @@ The enacted map turns that into {int(p24.enacted2025_R)} of 14 seats. The neutra
 the enacted map gives Republicans 11 seats, more than at least 95% of neutral maps do. In {n_rob} of those the result holds even at the upper end of its
 uncertainty range; the 2016 Senate race ({sen16.pct_ensemble_R_ge_enacted2025:.2f}%, upper bound {sen16.upper95_pct_ge_enacted:.2f}%) is borderline. The one exception is the 2024 governor's race, a {gov24.statewide_dem_pct:.1f}%
 Democratic landslide. There the enacted map collapses to {int(gov24.enacted2025_R)} Republican seat, fewer than the neutral maps' {gov24.ensemble_mean_R:.1f} average.
-That isn't fairness. It's the brittleness of the design, explained in section 5.</p>
+That isn't fairness. It's the brittleness of the design, explained in sections 5 and 6.</p>
 
 <h2>1. The algorithm in action</h2>
 <p>The animation starts from the 2025 enacted map and lets ReCom run. Each step merges two neighboring districts, draws a random spanning tree
@@ -92,7 +93,7 @@ seats, and the Triangle, Triad, and Charlotte metro produce several Democratic o
 {img("fig1_seat_histograms.png", "Seat histograms")}
 {img("fig3_all_elections.png", "All elections")}
 <table><tr><th>Election</th><th>Statewide R</th><th>Enacted 2025 R seats</th><th>2023 map R seats</th><th>Ensemble mean R</th><th>Ensemble mode R</th><th>Neutral maps ≥ enacted</th><th>95% upper bound</th></tr>{rows}</table>
-<p class="note">"95% upper bound" accounts for the correlation between consecutive maps in the chain (see section 7): it uses the effective sample size, not the raw 100,000.</p>
+<p class="note">"95% upper bound" accounts for the correlation between consecutive maps in the chain (see section 8): it uses the effective sample size, not the raw 100,000.</p>
 <p><b class="lead">What the 2025 redraw did:</b> Compare the two enacted columns. Under the 2023 map, Republicans won 10 seats in 11 of the 14 elections.
 The October 2025 redraw (S.L. 2025-95) moves every one of those to 11 by turning NC-1 from a narrowly Democratic seat into a narrowly Republican one.
 In the 2022 Senate and 2024 presidential races the 2023 map already produced 11. The intent was stated openly: before the vote, House Majority Leader
@@ -108,7 +109,29 @@ the map avoids wasting Republican votes on landslide seats and spreads them wher
 <p class="note">2024 presidential votes. Percentile = share of neutral maps whose same-rank district is less Democratic than the enacted one.
 "&lt;0.1" and "&gt;99.9" mark values beyond what the ensemble can resolve, not exact zero or one.</p>
 
-<h2>5. Why it broke in 2026: the seats–votes curve</h2>
+<h2>5. Built to avoid competitive districts</h2>
+<p>Sort each district by how close it is to 50/50. Here a district is <i>competitive</i> if its Democratic share of the two-party vote is
+between 45% and 55%, a common rule of thumb; 40–45% is <i>lean Republican</i>, under 40% <i>safe Republican</i>, and mirror-image for Democrats.</p>
+{img("fig7_competitive_districts.png", "Competitive districts")}
+<p>On 2024 presidential votes the enacted map has {cb24e['Safe R']} safe Republican, {cb24e['Lean R']} lean Republican, {cb24e['Competitive']} competitive,
+{cb24e['Lean D']} lean Democratic and {cb24e['Safe D']} safe Democratic districts. The neutral maps average {cb24n['Safe R']:.1f}, {cb24n['Lean R']:.1f}, {cb24n['Competitive']:.1f},
+{cb24n['Lean D']:.1f} and {cb24n['Safe D']:.1f}. Most neutral maps have between {S['comp_pres24_neutral_p5_p95'][0]:.0f} and {S['comp_pres24_neutral_p5_p95'][1]:.0f} competitive districts
+(5th–95th percentile; median {S['comp_pres24_neutral_median']:.0f}), and only {S['comp_pres24_pct_le_enacted']:.1f}% have as few as the enacted map's {cb24e['Competitive']}.
+With a tighter toss-up band of 47.5–52.5%, the enacted map has {S['tossup_pres24_enacted']} toss-up districts against a neutral average of {S['tossup_pres24_neutral_mean']:.1f}.</p>
+<p>The pattern holds in every contest that Republicans won statewide. In those six, with {S['comp_close_dem_pct_range'][0]:.1f}–{S['comp_close_dem_pct_range'][1]:.1f}% of the vote going
+Democratic ({', '.join(S['comp_close_elections'])}), the enacted map has {S['comp_close_enacted_range'][0]}–{S['comp_close_enacted_range'][1]} competitive districts; the neutral median is
+{S['comp_close_neutral_median_range'][0]:.0f}–{S['comp_close_neutral_median_range'][1]:.0f}. The switch is sharp: in the {len(S['comp_narrowD_elections'])} contests that Democrats won statewide by less than three points ({S['comp_narrowD_dem_pct_range'][0]:.1f}–{S['comp_narrowD_dem_pct_range'][1]:.1f}% D:
+{', '.join(S['comp_narrowD_elections'])}), the enacted map already has {S['comp_narrowD_enacted_range'][0]}–{S['comp_narrowD_enacted_range'][1]} competitive districts, in line with the neutral median of
+{S['comp_narrowD_neutral_median_range'][0]:.0f}–{S['comp_narrowD_neutral_median_range'][1]:.0f}.</p>
+<p><b class="lead">The twist:</b> when Democrats run well ahead statewide, the enacted map's ten lean-Republican districts slide into the competitive band
+together. In the {gov24.statewide_dem_pct:.1f}% Democratic 2024 governor's race it has {S['comp_gov24_enacted']} competitive districts against a neutral median of {S['comp_gov24_neutral_median']:.0f}.
+Averaged over all 14 elections the two look similar ({S['comp_avg_14_enacted']:.1f} vs {S['comp_avg_14_neutral']:.1f}), but for opposite reasons. Neutral maps keep a handful of competitive
+districts in every political climate. The enacted map has almost none in an ordinary year and nearly all of them in a wave. That is the
+mechanism behind section 6.</p>
+<p class="note">Full table for all 14 elections: <code>results/competitive_districts_by_election.csv</code>. Statewide contests stand in for
+congressional ones; candidates and incumbency move real districts. Tail percentages carry the sampling uncertainty described in section 8.</p>
+
+<h2>6. Why it broke in 2026: the seats–votes curve</h2>
 {img("fig6_seats_votes.png", "Seats votes curve")}
 <p>Cracking has a known weakness. Spreading Republican voters evenly across eleven seats at roughly 55–60% R makes every one of those seats
 safe in a normal year and vulnerable in a wave. The curve shows the enacted map holding at 3 Democratic seats through a wide band of statewide
@@ -119,7 +142,7 @@ November 2026 was that wave. After recounts, North Carolina elected 11 Democrats
 was designed to produce. Democrats flipped seven seats. Don Davis held the redrawn NC-1, Chuck Hubbard unseated Virginia Foxx in NC-5 by 330 votes after a recount,
 and Republican Pat Harrigan held NC-10 after his opponent conceded during a recount.</p>
 
-<h2>6. Traditional criteria</h2>
+<h2>7. Traditional criteria</h2>
 {img("fig4_criteria.png", "Criteria")}
 <p>The neutral maps match or beat the enacted map on the criteria North Carolina says it uses. They split a median of
 {S['ens_splits_median']:.0f} counties vs the enacted {S['enacted_splits']}. Using cut edges as a compactness measure,
@@ -127,7 +150,7 @@ and Republican Pat Harrigan held NC-10 after his opponent conceded during a reco
 The enacted map's highest Black voting-age share in any district is {S['enacted_max_bvap']:.1f}% (down from {S['enacted2023_max_bvap']:.1f}% under the 2023
 map); the neutral median is {S['ens_max_bvap_median']:.1f}%.</p>
 
-<h2>7. Method and caveats</h2>
+<h2>8. Method and caveats</h2>
 <ul>
 <li><b>Data.</b> 2020-census precincts (2,666 VTDs) with population, voting-age population by race, and precinct-level results for 14 statewide
 contests 2016–2024, from Dave's Redistricting App's public VTD dataset. The adjacency graph comes from the same source.</li>
@@ -156,8 +179,10 @@ Every statistic uses exact 2020 precinct data.</li>
 work at Duke, used in <i>Common Cause v. Lewis</i> (2019).</p>
 <h2>Version history</h2>
 <ul class="note">
+<li><b>v1.2, December 29, 2026.</b> New section 5 on competitive districts, with figure 7 and
+<code>results/competitive_districts_by_election.csv</code>; later sections renumbered. Earlier findings unchanged.</li>
 <li><b>v1.1, December 15, 2026.</b> Revised after an independent peer review: final 2026 results (11D–3R) replace unofficial figures; effective sample sizes and
-95% upper bounds added; county-penalty sensitivity ensemble added; the 2025 redraw's effect stated explicitly; uniform-swing caveat added to section 5;
+95% upper bounds added; county-penalty sensitivity ensemble added; the 2025 redraw's effect stated explicitly; uniform-swing caveat added to the seats–votes section;
 extreme percentiles shown as &lt;0.1 / &gt;99.9; S.L. 2025-95 cited; parser hardened. Core findings unchanged.</li>
 <li><b>v1.0, December 8, 2026.</b> First release.</li>
 </ul>

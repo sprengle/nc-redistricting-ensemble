@@ -281,3 +281,106 @@ if sens_files:
     stats["sens_max_pct_ge_enacted_11R"] = float(sdf[sdf.enacted2025_R >= 11].sens_pct_ge_enacted.max())
 with open(f"{OUT}/stats.json", "w") as fh:
     json.dump(stats, fh, indent=1)
+
+# ---------- Competitive vs safe districts (v1.2) ----------
+# Bins on district Democratic two-party share. 45-55% = "competitive" (a common +/-5-point convention).
+BIN_EDGES = [0, .40, .45, .55, .60, 1.0001]
+BIN_NAMES = ["Safe R", "Lean R", "Competitive", "Lean D", "Safe D"]
+BIN_RANGES = ["<40% D", "40-45%", "45-55%", "55-60%", ">60% D"]
+
+
+def bin_counts(x):
+    """x: (..., 14) district Dem shares -> (..., 5) counts per bin."""
+    return np.stack([((x >= lo) & (x < hi)).sum(-1) for lo, hi in zip(BIN_EDGES[:-1], BIN_EDGES[1:])], -1)
+
+
+comp_rows = []
+for e in ELECTIONS:
+    ce = bin_counts(enacted["cd2025"][e]); cn = bin_counts(ens[e])
+    row = {"election": LABEL[e], "statewide_dem_pct": round(100 * statewide[e], 1)}
+    for i, nm in enumerate(BIN_NAMES):
+        row[f"enacted_{nm}"] = int(ce[i])
+        row[f"neutral_mean_{nm}"] = round(float(cn[:, i].mean()), 2)
+    comp = cn[:, 2]
+    row["neutral_competitive_median"] = float(np.median(comp))
+    row["neutral_competitive_p5"] = float(np.percentile(comp, 5))
+    row["neutral_competitive_p95"] = float(np.percentile(comp, 95))
+    row["pct_neutral_competitive_le_enacted"] = round(100 * float((comp <= ce[2]).mean()), 2)
+    t_e = int(((enacted["cd2025"][e] >= .475) & (enacted["cd2025"][e] < .525)).sum())
+    row["enacted_tossup_47.5_52.5"] = t_e
+    row["neutral_mean_tossup_47.5_52.5"] = round(float(((ens[e] >= .475) & (ens[e] < .525)).sum(1).mean()), 2)
+    comp_rows.append(row)
+comp_df = pd.DataFrame(comp_rows)
+comp_df.to_csv(f"{OUT}/competitive_districts_by_election.csv", index=False)
+
+c24e = bin_counts(enacted["cd2025"]["24_PRES"]); c24n = bin_counts(ens["24_PRES"])
+stats["comp_pres24_enacted_bins"] = dict(zip(BIN_NAMES, map(int, c24e)))
+stats["comp_pres24_neutral_mean_bins"] = dict(zip(BIN_NAMES, [round(float(v), 2) for v in c24n.mean(0)]))
+stats["comp_pres24_neutral_median"] = float(np.median(c24n[:, 2]))
+stats["comp_pres24_neutral_p5_p95"] = [float(np.percentile(c24n[:, 2], 5)), float(np.percentile(c24n[:, 2], 95))]
+stats["comp_pres24_pct_le_enacted"] = float(100 * (c24n[:, 2] <= c24e[2]).mean())
+stats["comp_pres24_neutral_mode_share"] = {int(k): round(100 * float((c24n[:, 2] == k).mean()), 1) for k in range(int(c24n[:, 2].max()) + 1)}
+close = comp_df[(comp_df.statewide_dem_pct >= 47) & (comp_df.statewide_dem_pct <= 50)]
+stats["comp_close_elections"] = close.election.tolist()
+stats["comp_close_enacted_range"] = [int(close.enacted_Competitive.min()), int(close.enacted_Competitive.max())]
+stats["comp_close_neutral_median_range"] = [float(close.neutral_competitive_median.min()), float(close.neutral_competitive_median.max())]
+narrowD = comp_df[(comp_df.statewide_dem_pct > 50) & (comp_df.statewide_dem_pct < 53)]  # Democratic wins by under 3 points
+stats["comp_narrowD_elections"] = narrowD.election.tolist()
+stats["comp_narrowD_enacted_range"] = [int(narrowD.enacted_Competitive.min()), int(narrowD.enacted_Competitive.max())]
+stats["comp_narrowD_neutral_median_range"] = [float(narrowD.neutral_competitive_median.min()), float(narrowD.neutral_competitive_median.max())]
+stats["comp_close_dem_pct_range"] = [float(close.statewide_dem_pct.min()), float(close.statewide_dem_pct.max())]
+stats["comp_narrowD_dem_pct_range"] = [float(narrowD.statewide_dem_pct.min()), float(narrowD.statewide_dem_pct.max())]
+stats["comp_avg_14_enacted"] = round(float(comp_df.enacted_Competitive.mean()), 2)
+stats["comp_avg_14_neutral"] = round(float(comp_df.neutral_mean_Competitive.mean()), 2)
+gov = comp_df[comp_df.election == "2024 Governor"].iloc[0]
+stats["comp_gov24_enacted"] = int(gov.enacted_Competitive); stats["comp_gov24_neutral_median"] = float(gov.neutral_competitive_median)
+stats["tossup_pres24_enacted"] = int(comp_df[comp_df.election == "2024 President"]["enacted_tossup_47.5_52.5"].iloc[0])
+stats["tossup_pres24_neutral_mean"] = float(comp_df[comp_df.election == "2024 President"]["neutral_mean_tossup_47.5_52.5"].iloc[0])
+with open(f"{OUT}/stats.json", "w") as fh:
+    json.dump(stats, fh, indent=1)
+
+
+def draw_fig7():
+    """Fig 7: (a) district mix on 2024 presidential votes; (b) competitive count vs statewide vote, all 14 elections."""
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4.4), gridspec_kw={"width_ratios": [1, 1.25]}, layout="constrained")
+    # (a) district mix, 2024 President
+    xs = np.arange(5)
+    lo, hi = np.percentile(c24n, [5, 95], axis=0)
+    ax1.vlines(xs, lo, hi, color="#b8c4d6", lw=7, label="Neutral maps, 5th–95th pct")
+    ax1.scatter(xs, c24n.mean(0), color="#5b708f", s=30, zorder=3, label="Neutral mean")
+    ax1.scatter(xs, c24e, color=REP, marker="D", s=48, zorder=4, label="2025 enacted map")
+    for x, v in zip(xs, c24e):
+        ax1.annotate(str(int(v)), (x, v), xytext=(9, 0), textcoords="offset points", va="center", color=REP, fontsize=9)
+    ax1.set_xticks(xs); ax1.set_xticklabels([f"{n}\n{r}" for n, r in zip(BIN_NAMES, BIN_RANGES)], fontsize=9)
+    ax1.set_xlim(-0.5, 4.6); ax1.set_ylim(-0.4, 11)
+    ax1.set_ylabel("Districts (of 14)")
+    ax1.set_title("District mix, 2024 presidential votes", loc="left")
+    ax1.text(-0.14, 1.06, "a", transform=ax1.transAxes, fontsize=12, fontweight="bold", va="bottom")
+    ax1.grid(axis="y", color=GRID); ax1.set_axisbelow(True)
+    # (b) competitive districts vs statewide vote
+    sw = 100 * np.array([statewide[e] for e in ELECTIONS])
+    comp_n = [bin_counts(ens[e])[:, 2] for e in ELECTIONS]
+    lo_b = [np.percentile(c, 5) for c in comp_n]; hi_b = [np.percentile(c, 95) for c in comp_n]
+    ax2.vlines(sw, lo_b, hi_b, color="#b8c4d6", lw=6)
+    ax2.scatter(sw, [c.mean() for c in comp_n], color="#5b708f", s=26, zorder=3)
+    ax2.scatter(sw, [bin_counts(enacted["cd2025"][e])[2] for e in ELECTIONS], color=REP, marker="D", s=42, zorder=4)
+    ax2.axvline(50, color=MUTED, ls="--", lw=1)
+    ax2.set_xlabel("Statewide Democratic share of two-party vote (%)")
+    ax2.set_ylabel("Competitive districts (45–55% D)")
+    ax2.set_ylim(-0.4, 12); ax2.set_xlim(sw.min() - 0.8, sw.max() + 0.8)
+    ax2.annotate("2024 Governor", (sw[ELECTIONS.index("24_GOV")], 11), xytext=(-8, 0), textcoords="offset points",
+                 ha="right", va="center", fontsize=9, color=MUTED)
+    ax2.annotate("2024 President", (sw[ELECTIONS.index("24_PRES")], 1), xytext=(0, -14), textcoords="offset points",
+                 ha="center", va="top", fontsize=9, color=MUTED)
+    ax2.set_title("Competitive districts in each of 14 elections", loc="left")
+    ax2.text(-0.12, 1.06, "b", transform=ax2.transAxes, fontsize=12, fontweight="bold", va="bottom")
+    ax2.grid(color=GRID); ax2.set_axisbelow(True)
+    fig.legend(*ax1.get_legend_handles_labels(), loc="outside lower center", ncols=3, frameon=False, fontsize=9)
+    return fig
+
+
+fig = draw_fig7()
+fig.savefig(f"{OUT}/fig7_competitive_districts.png")
+plt.close(fig)
+print(comp_df[["election", "statewide_dem_pct", "enacted_Competitive", "neutral_competitive_median",
+               "pct_neutral_competitive_le_enacted"]].to_string(index=False))

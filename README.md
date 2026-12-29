@@ -2,7 +2,7 @@
 
 **[View the full report →](https://sprengle.github.io/nc-redistricting-ensemble/)** &nbsp;·&nbsp; **[One-page summary (PDF)](docs/NC_Redistricting_One_Pager.pdf)**
 
-Prepared by Scott Prengle, Raleigh, NC · December 2026 · Version 1.1 ([changelog](CHANGELOG.md))
+Prepared by Scott Prengle, Raleigh, NC · December 2026 · Version 1.2 ([changelog](CHANGELOG.md))
 
 ![Seats won under 14 statewide contests: enacted map vs neutral ensemble](results/fig3_all_elections.png)
 
@@ -10,7 +10,7 @@ This repository contains everything needed to check, reproduce or extend an ense
 
 ## The finding in one paragraph
 
-A Markov-chain sampler (GerryChain ReCom) drew 100,000 congressional plans using only equal population (±1%), contiguity and county preservation. No partisan or racial data was used to draw. Every plan, plus the enacted one, was scored on 14 statewide elections (2016–2024). On 2024 presidential votes (51.6% R statewide), the enacted map produces 11 R of 14 seats. The neutral plans average 8.7, and 0.55% of them reach 11 (95% upper bound 1.35%, accounting for correlation between consecutive plans). In 13 of 14 elections, the enacted map's seat count exceeds that of at least 95% of the neutral plans; in 12 of them this holds even at the upper end of the uncertainty range. The result is unchanged under a looser county-preservation setting. The neutral plans split the same number of counties (median 12 vs 12), and 99% are more compact by cut-edge count.
+A Markov-chain sampler (GerryChain ReCom) drew 100,000 congressional plans using only equal population (±1%), contiguity and county preservation. No partisan or racial data was used to draw. Every plan, plus the enacted one, was scored on 14 statewide elections (2016–2024). On 2024 presidential votes (51.6% R statewide), the enacted map produces 11 R of 14 seats. The neutral plans average 8.7, and 0.55% of them reach 11 (95% upper bound 1.35%, accounting for correlation between consecutive plans). In 13 of 14 elections, the enacted map's seat count exceeds that of at least 95% of the neutral plans; in 12 of them this holds even at the upper end of the uncertainty range. The result is unchanged under a looser county-preservation setting. The enacted map is also built to avoid competitive seats: on 2024 presidential votes it has 1 district within 45–55% Democratic, where neutral maps typically have 5 — until a Democratic wave pushes ten lean-Republican districts into play at once. The neutral plans split the same number of counties (median 12 vs 12), and 99% are more compact by cut-edge count.
 
 ## Start here
 
