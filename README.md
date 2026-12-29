@@ -2,7 +2,7 @@
 
 **[View the full report →](https://sprengle.github.io/nc-redistricting-ensemble/)** &nbsp;·&nbsp; **[One-page summary (PDF)](docs/NC_Redistricting_One_Pager.pdf)**
 
-Prepared by Scott Prengle, Raleigh, NC · December 2026 · Version 1.2 ([changelog](CHANGELOG.md))
+Prepared by Scott Prengle, Raleigh, NC · December 2026 · Version 1.3 ([changelog](CHANGELOG.md))
 
 ![Seats won under 14 statewide contests: enacted map vs neutral ensemble](results/fig3_all_elections.png)
 
@@ -10,7 +10,7 @@ This repository contains everything needed to check, reproduce or extend an ense
 
 ## The finding in one paragraph
 
-A Markov-chain sampler (GerryChain ReCom) drew 100,000 congressional plans using only equal population (±1%), contiguity and county preservation. No partisan or racial data was used to draw. Every plan, plus the enacted one, was scored on 14 statewide elections (2016–2024). On 2024 presidential votes (51.6% R statewide), the enacted map produces 11 R of 14 seats. The neutral plans average 8.7, and 0.55% of them reach 11 (95% upper bound 1.35%, accounting for correlation between consecutive plans). In 13 of 14 elections, the enacted map's seat count exceeds that of at least 95% of the neutral plans; in 12 of them this holds even at the upper end of the uncertainty range. The result is unchanged under a looser county-preservation setting. The enacted map is also built to avoid competitive seats: on 2024 presidential votes it has 1 district within 45–55% Democratic, where neutral maps typically have 5 — until a Democratic wave pushes ten lean-Republican districts into play at once. The neutral plans split the same number of counties (median 12 vs 12), and 99% are more compact by cut-edge count.
+A Markov-chain sampler (GerryChain ReCom) drew 100,000 congressional plans using only equal population (±1%), contiguity and county preservation. No partisan or racial data was used to draw. Every plan, plus the enacted one, was scored on 14 statewide elections (2016–2024). On 2024 presidential votes (51.6% R statewide), the enacted map produces 11 R of 14 seats. The neutral plans average 8.7, and 0.55% of them reach 11 (95% upper bound 1.35%, accounting for correlation between consecutive plans). In 13 of 14 elections, the enacted map's seat count exceeds that of at least 95% of the neutral plans; in 12 of them this holds even at the upper end of the uncertainty range. The result is unchanged under a looser county-preservation setting. The enacted map is also built to avoid competitive seats: on 2024 presidential votes it has 1 district within 45–55% Democratic, where neutral maps typically have 5 — until a Democratic wave pushes ten lean-Republican districts into play at once. A stress test confirms it: across 10,000 simulated elections in the range North Carolina has seen, the enacted map gives Democrats 3 seats about 80% of the time, while five typical neutral maps give 5–7 seats in most elections. When Democrats win the statewide vote, the enacted map still gives Republicans a seat majority 85% of the time, against 23–38% for the typical maps. The neutral plans split the same number of counties (median 12 vs 12), and 99% are more compact by cut-edge count.
 
 ## Start here
 
@@ -18,6 +18,8 @@ A Markov-chain sampler (GerryChain ReCom) drew 100,000 congressional plans using
 |---|---|
 | Read the summary | [`docs/NC_Redistricting_One_Pager.pdf`](docs/NC_Redistricting_One_Pager.pdf) |
 | See the full analysis, charts, maps and method | [The live report](https://sprengle.github.io/nc-redistricting-ensemble/), or `docs/index.html` in any browser |
+| Apply the method to another state | [`PLAYBOOK.md`](PLAYBOOK.md) |
+| See the stress test | [`results/simulations/`](results/simulations/) |
 | Watch the algorithm work | [`results/recom_animation.gif`](results/recom_animation.gif) |
 | Check the numbers | [`results/seats_by_election.csv`](results/seats_by_election.csv), [`results/stats.json`](results/stats.json) |
 | Reproduce it | Steps below |
@@ -62,6 +64,16 @@ python scripts/analyze.py
 
 `analyze.py` picks up the sensitivity chains automatically if they exist, and also writes `results/effective_sample_size.csv`.
 
+**Stress test (about 10 minutes).** Draws a pool of candidate maps with full assignments, picks five typical neutral maps, and simulates 10,000 elections on each and on the enacted map:
+
+```
+python scripts/run_candidates.py 55 10000 5000 20 results/candidates/cand_55.npz
+python scripts/run_candidates.py 66 10000 5000 20 results/candidates/cand_66.npz
+python scripts/simulate_elections.py        # writes results/simulations/
+```
+
+The shipped candidate pools let you skip the first two lines. `simulate_elections.py` uses fixed random seeds and reproduces the shipped tables.
+
 ## What each script does
 
 | Script | Purpose |
@@ -70,6 +82,8 @@ python scripts/analyze.py
 | `run_ensemble.py` | The ReCom sampler. The only constraints are population, contiguity and a county-preservation penalty (`COUNTY_SURCHARGE`, default 1.0). |
 | `analyze.py` | Scores every plan on 14 elections; seat counts, rank-ordered district shares, seats–votes curve, county splits, compactness. |
 | `maps.py` | Map figure and the animation of ReCom starting from the enacted map. |
+| `run_candidates.py` | Same sampler as `run_ensemble.py`, but keeps each saved plan's full precinct assignment so individual maps can be studied. |
+| `simulate_elections.py` | Picks five typical neutral maps, validates an election simulator on the 14 past contests, and runs 10,000 simulated elections plus a 40–60% statewide sweep on them and the enacted map. |
 | `build_report.py` / `one_pager.py` | Assemble the HTML report and the PDF summary. |
 
 ## Validation of the enacted-plan reconstruction
@@ -82,7 +96,7 @@ python scripts/analyze.py
 
 - Voting Rights Act requirements, incumbent residence and communities of interest are not modeled.
 - Statewide contests stand in for congressional voting. Candidate effects and turnout differ.
-- The seats–votes curve assumes a uniform statewide swing.
+- The seats–votes curve assumes a uniform statewide swing. The stress test relaxes this by resampling the geographic swing patterns seen in past elections, but still assumes future geography resembles 2016–2024.
 - Consecutive plans in a ReCom chain are correlated. The 100,000 recorded plans are worth roughly 500–1,000 independent samples depending on the statistic (`results/effective_sample_size.csv`); the tail-share upper bounds in `results/seats_by_election.csv` account for this.
 - The ensemble is a reference distribution of plans that follow the stated neutral criteria. It isn't a claim that any one plan is "the" fair map.
 - The map images use 2010 precinct shapes matched to 2020 precinct codes, for display only. All statistics use 2020 precinct data.

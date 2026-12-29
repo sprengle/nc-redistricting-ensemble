@@ -1,0 +1,13 @@
+method,map,mean_D_seats,p5_D,median_D,p95_D,sd_D_seats,pct_D_lost_vote_won_majority,pct_R_lost_vote_won_majority,districts_flip_prob_10_90
+bootstrap,Enacted 2025,3.8,3,3,11,2.35,0.0,85.1,1
+bootstrap,Typical 1,6.29,5,6,11,1.58,0.0,31.9,3
+bootstrap,Typical 2,6.48,4,6,11,1.71,0.3,22.8,5
+bootstrap,Typical 3,6.23,4,6,11,1.95,1.1,35.8,5
+bootstrap,Typical 4,6.35,4,6,10,1.71,2.4,38.1,5
+bootstrap,Typical 5,6.58,5,6,11,1.63,0.1,24.2,4
+factor,Enacted 2025,3.65,3,3,7,1.45,0.0,89.8,3
+factor,Typical 1,6.24,4,6,9,1.45,0.0,28.4,3
+factor,Typical 2,6.44,4,6,9,1.7,0.5,18.7,5
+factor,Typical 3,6.29,4,6,9,1.74,0.8,28.1,5
+factor,Typical 4,6.33,4,6,9,1.67,1.0,33.3,5
+factor,Typical 5,6.52,5,6,9,1.54,0.1,22.1,4

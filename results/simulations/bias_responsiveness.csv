@@ -1,0 +1,13 @@
+method,map,D_seats_at_50pct,bias_vs_7,seats_per_point_48_52
+bootstrap,Enacted 2025,3.14,-3.86,0.16
+bootstrap,Typical 1,5.96,-1.04,0.47
+bootstrap,Typical 2,6.19,-0.81,0.59
+bootstrap,Typical 3,6.0,-1.0,0.66
+bootstrap,Typical 4,6.3,-0.7,0.51
+bootstrap,Typical 5,6.21,-0.79,0.43
+factor,Enacted 2025,3.08,-3.92,0.13
+factor,Typical 1,5.94,-1.06,0.46
+factor,Typical 2,6.11,-0.89,0.67
+factor,Typical 3,5.93,-1.07,0.67
+factor,Typical 4,6.16,-0.84,0.51
+factor,Typical 5,6.16,-0.84,0.46

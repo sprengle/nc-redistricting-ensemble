@@ -34,6 +34,34 @@ enc = S["enacted_dem_shares_pres24"]; med = S["ens_median_dem_shares_pres24"]
 dist_rows = "".join(f"<tr><td>{i+1}</td><td>{enc[i]:.1f}%</td><td>{med[i]:.1f}%</td><td>{pct_fmt(S['percentiles_pres24'][i])}</td></tr>"
                     for i in range(14))
 sv50, sv55 = S["seats_votes_at_50"], S["seats_votes_at_55"]
+
+# simulated elections (results/simulations/, from simulate_elections.py)
+SIM = f"{OUT}/simulations"
+sm = pd.read_csv(f"{SIM}/simulation_summary.csv")
+br = pd.read_csv(f"{SIM}/bias_responsiveness.csv")
+sw = pd.read_csv(f"{SIM}/seats_votes_sweep.csv")
+sd = pd.read_csv(f"{SIM}/seat_distribution.csv")
+vl = pd.read_csv(f"{SIM}/validation_loo.csv")
+def rng_(df, col, method, fmt="{:.1f}"):
+    t = df[(df.method == method) & (df["map"] != "Enacted 2025")][col]
+    return fmt.format(t.min()) + "–" + fmt.format(t.max())
+def en_(df, col, method, fmt="{:.1f}"):
+    return fmt.format(df[(df.method == method) & (df["map"] == "Enacted 2025")][col].iloc[0])
+def swv(col, pct):
+    return float(sw.loc[(sw.statewide_D_pct - pct).abs().idxmin(), col])
+def cross(col, t):
+    return float(sw.statewide_D_pct[sw[col] >= t].iloc[0])
+vty = vl[vl.map_name != "Enacted 2025"]
+sim_rows = "".join(
+    f"<tr><td>{lab}</td><td>{en_(df, c, 'bootstrap', f)} / {en_(df, c, 'factor', f)}</td>"
+    f"<td>{rng_(df, c, 'bootstrap', f)} / {rng_(df, c, 'factor', f)}</td></tr>"
+    for lab, df, c, f in [
+        ("Average Democratic seats, historical range", sm, "mean_D_seats", "{:.2f}"),
+        ("Democrats win the statewide vote but Republicans win a seat majority", sm, "pct_R_lost_vote_won_majority", "{:.1f}%"),
+        ("Republicans win the statewide vote but Democrats win a seat majority", sm, "pct_D_lost_vote_won_majority", "{:.1f}%"),
+        ("Democratic seats at a 50/50 statewide vote", br, "D_seats_at_50pct", "{:.2f}"),
+        ("Seats gained per point of statewide vote, 48–52%", br, "seats_per_point_48_52", "{:.2f}"),
+        ("Districts with a 10–90% chance of flipping", sm, "districts_flip_prob_10_90", "{:.0f}")])
 cb24e, cb24n = S["comp_pres24_enacted_bins"], S["comp_pres24_neutral_mean_bins"]
 
 html = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
@@ -75,7 +103,7 @@ The enacted map turns that into {int(p24.enacted2025_R)} of 14 seats. The neutra
 the enacted map gives Republicans 11 seats, more than at least 95% of neutral maps do. In {n_rob} of those the result holds even at the upper end of its
 uncertainty range; the 2016 Senate race ({sen16.pct_ensemble_R_ge_enacted2025:.2f}%, upper bound {sen16.upper95_pct_ge_enacted:.2f}%) is borderline. The one exception is the 2024 governor's race, a {gov24.statewide_dem_pct:.1f}%
 Democratic landslide. There the enacted map collapses to {int(gov24.enacted2025_R)} Republican seat, fewer than the neutral maps' {gov24.ensemble_mean_R:.1f} average.
-That isn't fairness. It's the brittleness of the design, explained in sections 5 and 6.</p>
+That isn't fairness. It's the brittleness of the design, explained in sections 5 to 7.</p>
 
 <h2>1. The algorithm in action</h2>
 <p>The animation starts from the 2025 enacted map and lets ReCom run. Each step merges two neighboring districts, draws a random spanning tree
@@ -93,7 +121,7 @@ seats, and the Triangle, Triad, and Charlotte metro produce several Democratic o
 {img("fig1_seat_histograms.png", "Seat histograms")}
 {img("fig3_all_elections.png", "All elections")}
 <table><tr><th>Election</th><th>Statewide R</th><th>Enacted 2025 R seats</th><th>2023 map R seats</th><th>Ensemble mean R</th><th>Ensemble mode R</th><th>Neutral maps ≥ enacted</th><th>95% upper bound</th></tr>{rows}</table>
-<p class="note">"95% upper bound" accounts for the correlation between consecutive maps in the chain (see section 8): it uses the effective sample size, not the raw 100,000.</p>
+<p class="note">"95% upper bound" accounts for the correlation between consecutive maps in the chain (see section 9): it uses the effective sample size, not the raw 100,000.</p>
 <p><b class="lead">What the 2025 redraw did:</b> Compare the two enacted columns. Under the 2023 map, Republicans won 10 seats in 11 of the 14 elections.
 The October 2025 redraw (S.L. 2025-95) moves every one of those to 11 by turning NC-1 from a narrowly Democratic seat into a narrowly Republican one.
 In the 2022 Senate and 2024 presidential races the 2023 map already produced 11. The intent was stated openly: before the vote, House Majority Leader
@@ -129,7 +157,7 @@ Averaged over all 14 elections the two look similar ({S['comp_avg_14_enacted']:.
 districts in every political climate. The enacted map has almost none in an ordinary year and nearly all of them in a wave. That is the
 mechanism behind section 6.</p>
 <p class="note">Full table for all 14 elections: <code>results/competitive_districts_by_election.csv</code>. Statewide contests stand in for
-congressional ones; candidates and incumbency move real districts. Tail percentages carry the sampling uncertainty described in section 8.</p>
+congressional ones; candidates and incumbency move real districts. Tail percentages carry the sampling uncertainty described in section 9.</p>
 
 <h2>6. Why it broke in 2026: the seats–votes curve</h2>
 {img("fig6_seats_votes.png", "Seats votes curve")}
@@ -142,7 +170,31 @@ November 2026 was that wave. After recounts, North Carolina elected 11 Democrats
 was designed to produce. Democrats flipped seven seats. Don Davis held the redrawn NC-1, Chuck Hubbard unseated Virginia Foxx in NC-5 by 330 votes after a recount,
 and Republican Pat Harrigan held NC-10 after his opponent conceded during a recount.</p>
 
-<h2>7. Traditional criteria</h2>
+<h2>7. Stress test: thousands of simulated elections</h2>
+<p>The ensemble compares maps on 14 real elections. A stress test asks how each map behaves across the elections that <i>could</i> happen.
+Five <i>typical</i> neutral maps were chosen from a fresh pool of 1,000 ReCom plans: those whose mix of safe, lean and competitive districts sits
+closest to the ensemble's median, with ordinary county splits, compactness and 2024 presidential seat count. Each typical map and the enacted map
+then faced the same 10,000 simulated elections.</p>
+{img("simulations/fig9_typical_map_vs_enacted.png", "Typical neutral map vs enacted map")}
+<p><b class="lead">How an election is simulated:</b> every precinct's vote is its average lean over the 14 contests, plus one geographic swing pattern,
+plus a uniform shift that sets the statewide result. The main method resamples the 14 observed swing patterns with a statewide share near that election's own;
+a second method draws new patterns with the same correlations. Each district also gets a random candidate effect sized from the 2024 gaps between House and
+presidential results.</p>
+{img("simulations/fig8_simulated_elections.png", "Simulated elections")}
+<p><b class="lead">The result:</b> in the range North Carolina has actually voted, the enacted map gives Democrats 3 seats in {sd.enacted_pct[3]:.0f}% of simulated
+elections, whatever the statewide vote. The typical neutral maps give 5–7 seats in most elections and follow the statewide vote. When Democrats win the
+statewide vote, the enacted map still hands Republicans a majority of seats {en_(sm, 'pct_R_lost_vote_won_majority', 'bootstrap')}% of the time;
+the typical maps do so {rng_(sm, 'pct_R_lost_vote_won_majority', 'bootstrap')}% of the time.</p>
+<table><tr><th>Measure (main method / second method)</th><th>Enacted 2025</th><th>Typical neutral maps (range of 5)</th></tr>{sim_rows}</table>
+<p>The seats–votes panel shows where the design breaks. The enacted map stays near 3 Democratic seats until the statewide Democratic vote passes about 52%,
+then climbs steeply: {swv('enacted_mean', 53):.1f} seats at 53%, {swv('enacted_mean', 55):.1f} at 55% and {swv('enacted_mean', 57):.1f} at 57%. Its average
+reaches 7 seats at {cross('enacted_mean', 7):.1f}% against {cross('typical_mean', 7):.1f}% for the typical maps. That steep climb is the 2026 wave in miniature.</p>
+<p class="note">Validation: each of the 14 elections was left out in turn and predicted from the other 13. On the typical maps the actual seat count fell inside the
+simulated 90% range in {int(vty.inside_90.sum())} of {len(vty)} checks, and the ranges run slightly wide, so the comparisons are conservative. The enacted map passes
+trivially because it returns 3 seats in 13 of 14 real elections. Five maps illustrate "typical"; the 100,000-plan ensemble remains the primary evidence.
+Tables: <code>results/simulations/</code>. Script: <code>simulate_elections.py</code>.</p>
+
+<h2>8. Traditional criteria</h2>
 {img("fig4_criteria.png", "Criteria")}
 <p>The neutral maps match or beat the enacted map on the criteria North Carolina says it uses. They split a median of
 {S['ens_splits_median']:.0f} counties vs the enacted {S['enacted_splits']}. Using cut edges as a compactness measure,
@@ -150,7 +202,7 @@ and Republican Pat Harrigan held NC-10 after his opponent conceded during a reco
 The enacted map's highest Black voting-age share in any district is {S['enacted_max_bvap']:.1f}% (down from {S['enacted2023_max_bvap']:.1f}% under the 2023
 map); the neutral median is {S['ens_max_bvap_median']:.1f}%.</p>
 
-<h2>8. Method and caveats</h2>
+<h2>9. Method and caveats</h2>
 <ul>
 <li><b>Data.</b> 2020-census precincts (2,666 VTDs) with population, voting-age population by race, and precinct-level results for 14 statewide
 contests 2016–2024, from Dave's Redistricting App's public VTD dataset. The adjacency graph comes from the same source.</li>
@@ -175,10 +227,11 @@ Compactness is measured by cut edges; area-based scores such as Polsby-Popper ne
 Every statistic uses exact 2020 precinct data.</li>
 </ul>
 <p class="note">Scripts: <code>build_enacted.py</code> (bill text → assignment), <code>run_ensemble.py</code> (sampler), <code>analyze.py</code> (scoring and figures),
-<code>maps.py</code> (maps and animation), <code>build_report.py</code> (this page). Inspiration: Jonathan Mattingly's Quantifying Gerrymandering
+<code>maps.py</code> (maps and animation), <code>run_candidates.py</code> and <code>simulate_elections.py</code> (typical maps and simulated elections), <code>build_report.py</code> (this page). Inspiration: Jonathan Mattingly's Quantifying Gerrymandering
 work at Duke, used in <i>Common Cause v. Lewis</i> (2019).</p>
 <h2>Version history</h2>
 <ul class="note">
+<li><b>v1.3, December 29, 2026.</b> New section 7: five typical neutral maps and the enacted map face 10,000 simulated elections, with figures 8 and 9 and <code>results/simulations/</code>; later sections renumbered; a playbook for applying the method to any state (<code>PLAYBOOK.md</code>). Earlier findings unchanged.</li>
 <li><b>v1.2, December 29, 2026.</b> New section 5 on competitive districts, with figure 7 and
 <code>results/competitive_districts_by_election.csv</code>; later sections renumbered. Earlier findings unchanged.</li>
 <li><b>v1.1, December 15, 2026.</b> Revised after an independent peer review: final 2026 results (11D–3R) replace unofficial figures; effective sample sizes and

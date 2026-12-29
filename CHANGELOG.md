@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.3 — December 29, 2026
+
+- New report section 7, "Stress test: thousands of simulated elections": five typical neutral maps (closest to the ensemble's median mix of safe, lean and competitive districts) and the enacted map each face 10,000 simulated elections, with figures 8 and 9 and tables in `results/simulations/`.
+- Simulator validated by leaving out each of the 14 past elections in turn.
+- New `PLAYBOOK.md`: a step-by-step guide to applying this analysis to any state.
+- New scripts: `run_candidates.py` (candidate maps with full assignments; pools in `results/candidates/`) and `simulate_elections.py`.
+- `maps.py`: map drawing refactored into `draw_pair()` for reuse; output unchanged.
+- Later report sections renumbered (criteria is now 8, method 9). Earlier findings unchanged.
+
 ## v1.2 — December 29, 2026
 
 - New report section 5, "Built to avoid competitive districts": counts of safe, lean and competitive districts (45–55% Democratic) for the enacted map and the neutral ensemble across all 14 elections, with figure 7 (`results/fig7_competitive_districts.png`) and `results/competitive_districts_by_election.csv`.

@@ -21,8 +21,6 @@ from run_ensemble import load_graph, make_updaters
 from gerrychain import Partition, MarkovChain, constraints, accept
 from gerrychain.proposals import recom
 
-OUT = sys.argv[1]
-os.makedirs(OUT, exist_ok=True)
 E = "24_PRES"
 
 from shapely.geometry import Polygon, MultiPolygon
@@ -108,20 +106,30 @@ def draw(ax, plan, title, sub=None):
     ax.set_axis_off()
 
 
-if __name__ == "__main__":
+def enacted_plan():
     asg = pd.read_csv(_os.path.join(ROOT, "results", "enacted_assign.csv"), dtype={"GEOID20": str}).set_index("GEOID20")
-    enacted = asg.cd2025.to_dict()
-    neutral = pd.read_csv(sys.argv[2], dtype=str).set_index(pd.read_csv(sys.argv[2], dtype=str).columns[0]).iloc[:, 0].astype(int).to_dict()
+    return asg.cd2025.to_dict()
 
+
+def draw_pair(neutral, title_neutral, path):
+    """Two-panel figure: the 2025 enacted map above, a neutral plan (dict GEOID20 -> district) below."""
     fig, axs = plt.subplots(2, 1, figsize=(11, 9.6))
-    draw(axs[0], enacted, "2025 enacted map (S.L. 2025, used for the 2026 election)")
-    draw(axs[1], neutral, "A typical neutral map from the ensemble")
+    draw(axs[0], enacted_plan(), "2025 enacted map (S.L. 2025, used for the 2026 election)")
+    draw(axs[1], neutral, title_neutral)
     sm = plt.cm.ScalarMappable(cmap=CMAP, norm=NORM)
     cb = fig.colorbar(sm, ax=axs, orientation="horizontal", fraction=0.03, pad=0.02, aspect=50)
     cb.set_label("District Democratic share of 2024 presidential two-party vote")
     cb.set_ticks([0.25, 0.35, 0.5, 0.65, 0.75]); cb.set_ticklabels(["25%", "35%", "50%", "65%", "75%"])
-    fig.savefig(f"{OUT}/fig5_maps_enacted_vs_neutral.png", dpi=150, bbox_inches="tight")
+    fig.savefig(path, dpi=150, bbox_inches="tight")
     plt.close(fig)
+
+
+if __name__ == "__main__":
+    OUT = sys.argv[1]
+    os.makedirs(OUT, exist_ok=True)
+    enacted = enacted_plan()
+    neutral = pd.read_csv(sys.argv[2], dtype=str).set_index(pd.read_csv(sys.argv[2], dtype=str).columns[0]).iloc[:, 0].astype(int).to_dict()
+    draw_pair(neutral, "A typical neutral map from the ensemble", f"{OUT}/fig5_maps_enacted_vs_neutral.png")
     print("maps done", flush=True)
 
     # ---------- animation: ReCom starting from the enacted map ----------
