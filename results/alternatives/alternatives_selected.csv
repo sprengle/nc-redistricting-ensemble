@@ -1,0 +1,6 @@
+alternative,search_seed,burst,search_score,competitive_avg,seats_at_50,responsiveness,county_splits,cut_edges,max_pop_deviation_pct,contiguous,R_seats_2024_pres
+1,101.0,1942.0,11.071,11.07,7.14,1.571,12.0,714.0,0.95,True,8.0
+2,404.0,1787.0,11.071,11.07,6.57,1.518,10.0,633.0,0.999,True,9.0
+3,303.0,2088.0,10.929,10.93,6.64,1.679,11.0,739.0,0.993,True,10.0
+Enacted 2025,,,,4.14,3.07,0.125,12.0,747.0,,,
+Neutral median,,,,5.14,6.07,0.446,,,,,

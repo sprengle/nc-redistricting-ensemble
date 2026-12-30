@@ -52,6 +52,35 @@ def swv(col, pct):
 def cross(col, t):
     return float(sw.statewide_D_pct[sw[col] >= t].iloc[0])
 vty = vl[vl.map_name != "Enacted 2025"]
+
+# alternative maps (results/alternatives/, from optimize_maps.py and stress_test_alternatives.py)
+ALT = f"{OUT}/alternatives"
+asel = pd.read_csv(f"{ALT}/alternatives_selected.csv")
+ast_ = pd.read_csv(f"{ALT}/stress_test_summary.csv")
+asw = pd.read_csv(f"{ALT}/seats_votes_sweep.csv")
+ngs = pd.read_csv(f"{ALT}/neutral_plans_meeting_goals.csv").set_index("goal")
+apk = asel[asel.alternative.astype(str).str.fullmatch(r"\d")]
+aen = asel[asel.alternative == "Enacted 2025"].iloc[0]; amed = asel[asel.alternative == "Neutral median"].iloc[0]
+def grp(method, col, fmt="{:.1f}"):
+    b = ast_[ast_.method == method]
+    g = {"Enacted 2025": b[b["map"] == "Enacted 2025"][col],
+         "typical": b[b["map"].str.startswith("Typical")][col], "alt": b[b["map"].str.startswith("Alternative")][col]}
+    return {k: (fmt.format(v.iloc[0]) if len(v) == 1 else fmt.format(v.min()) + "–" + fmt.format(v.max())) for k, v in g.items()}
+def aswv(col, pct):
+    return float(asw.loc[(asw.statewide_D_pct - pct).abs().idxmin(), col])
+alt_rows = "".join(
+    f"<tr><td>{lab}</td><td>{grp('bootstrap', c, f)['Enacted 2025']}</td><td>{grp('bootstrap', c, f)['typical']}</td><td>{grp('bootstrap', c, f)['alt']}</td></tr>"
+    for lab, c, f in [("Democrats win the statewide vote but Republicans win a seat majority", "pct_R_lost_vote_won_majority", "{:.1f}%"),
+                      ("Republicans win the statewide vote but Democrats win a seat majority", "pct_D_lost_vote_won_majority", "{:.1f}%"),
+                      ("Democratic seats at a 50/50 statewide vote", "D_seats_at_50pct", "{:.2f}"),
+                      ("Seats gained per point of statewide vote, 48–52%", "seats_per_point_48_52", "{:.2f}"),
+                      ("Districts with a 10–90% chance of flipping", "districts_flip_prob_10_90", "{:.0f}"),
+                      ("Spread of Democratic seats (standard deviation)", "sd_D_seats", "{:.2f}")])
+goal_rows = "".join(
+    f"<tr><td>{('Alternative ' + str(r.alternative)) if str(r.alternative).isdigit() else r.alternative}</td><td>{r.competitive_avg:.1f}</td><td>{r.seats_at_50:.2f}</td>"
+    f"<td>{r.responsiveness:.2f}</td><td>{'' if pd.isna(r.county_splits) else int(r.county_splits)}</td><td>{'' if pd.isna(r.cut_edges) else int(r.cut_edges)}</td></tr>"
+    for r in asel.itertuples())
+n_meet = ngs.loc["all goals", "pct_neutral_plans_meeting"] / 100
 sim_rows = "".join(
     f"<tr><td>{lab}</td><td>{en_(df, c, 'bootstrap', f)} / {en_(df, c, 'factor', f)}</td>"
     f"<td>{rng_(df, c, 'bootstrap', f)} / {rng_(df, c, 'factor', f)}</td></tr>"
@@ -121,7 +150,7 @@ seats, and the Triangle, Triad, and Charlotte metro produce several Democratic o
 {img("fig1_seat_histograms.png", "Seat histograms")}
 {img("fig3_all_elections.png", "All elections")}
 <table><tr><th>Election</th><th>Statewide R</th><th>Enacted 2025 R seats</th><th>2023 map R seats</th><th>Ensemble mean R</th><th>Ensemble mode R</th><th>Neutral maps ≥ enacted</th><th>95% upper bound</th></tr>{rows}</table>
-<p class="note">"95% upper bound" accounts for the correlation between consecutive maps in the chain (see section 9): it uses the effective sample size, not the raw 100,000.</p>
+<p class="note">"95% upper bound" accounts for the correlation between consecutive maps in the chain (see section 10): it uses the effective sample size, not the raw 100,000.</p>
 <p><b class="lead">What the 2025 redraw did:</b> Compare the two enacted columns. Under the 2023 map, Republicans won 10 seats in 11 of the 14 elections.
 The October 2025 redraw (S.L. 2025-95) moves every one of those to 11 by turning NC-1 from a narrowly Democratic seat into a narrowly Republican one.
 In the 2022 Senate and 2024 presidential races the 2023 map already produced 11. The intent was stated openly: before the vote, House Majority Leader
@@ -157,7 +186,7 @@ Averaged over all 14 elections the two look similar ({S['comp_avg_14_enacted']:.
 districts in every political climate. The enacted map has almost none in an ordinary year and nearly all of them in a wave. That is the
 mechanism behind section 6.</p>
 <p class="note">Full table for all 14 elections: <code>results/competitive_districts_by_election.csv</code>. Statewide contests stand in for
-congressional ones; candidates and incumbency move real districts. Tail percentages carry the sampling uncertainty described in section 9.</p>
+congressional ones; candidates and incumbency move real districts. Tail percentages carry the sampling uncertainty described in section 10.</p>
 
 <h2>6. Why it broke in 2026: the seats–votes curve</h2>
 {img("fig6_seats_votes.png", "Seats votes curve")}
@@ -194,7 +223,40 @@ simulated 90% range in {int(vty.inside_90.sum())} of {len(vty)} checks, and the 
 trivially because it returns 3 seats in 13 of 14 real elections. Five maps illustrate "typical"; the 100,000-plan ensemble remains the primary evidence.
 Tables: <code>results/simulations/</code>. Script: <code>simulate_elections.py</code>.</p>
 
-<h2>8. Traditional criteria</h2>
+<h2>8. Better maps exist: a search against stated goals</h2>
+<p>Diagnosis shows what is wrong. The next question is whether a better lawful map exists. The goals were fixed before the search,
+using only neutral properties and no party target:</p>
+<ul>
+<li>at least 5 competitive districts (45–55% Democratic) on average over the 14 elections;</li>
+<li>Democratic seats at a 50/50 statewide vote within 1 of 7 (uniform swing, averaged over the elections);</li>
+<li>responsiveness at or above the neutral median ({amed.responsiveness:.2f} seats per point);</li>
+<li>no more county splits (12) and no less compact (747 cut edges) than the enacted map.</li>
+</ul>
+<p><b class="lead">First finding:</b> these goals are easy to meet. {100 * n_meet:.1f}% of the 100,000 neutral plans already meet all of them;
+the enacted map meets none of the partisan ones ({aen.competitive_avg:.1f} competitive districts, {aen.seats_at_50:.1f} Democratic seats at 50/50,
+{aen.responsiveness:.2f} seats per point).</p>
+<p><b class="lead">The search:</b> "short bursts" of the same ReCom sampler, keeping the best plan found and restarting from it (4 runs of 3,000 bursts).
+The score is the average number of competitive districts, minus a penalty if seats at 50/50 drift more than half a seat from 7. Plans over the
+county-split or cut-edge limit never count. The three highest-scoring plans that meet every goal, and differ from each other at least as much as
+two typical neutral maps do, are shown here. Each was rechecked from scratch: every district contiguous, population within 1%, and within the split and cut-edge limits.</p>
+{img("alternatives/fig10_alternative_maps.png", "Alternative maps")}
+<table><tr><th>Map</th><th>Competitive districts (avg)</th><th>D seats at 50/50</th><th>Seats per point</th><th>Counties split</th><th>Cut edges</th></tr>{goal_rows}</table>
+<p class="note">Scores from the 14 statewide elections, uniform swing. "Neutral median" is the median over the 100,000 neutral plans.</p>
+<p><b class="lead">The stress test:</b> the three alternatives faced the same 10,000 simulated elections as the enacted and typical maps in section 7.</p>
+{img("alternatives/fig11_alternatives_seats_votes.png", "Alternative maps seats-votes")}
+<table><tr><th>Measure (main method)</th><th>Enacted 2025</th><th>Typical neutral maps</th><th>Alternatives</th></tr>{alt_rows}</table>
+<p>The alternatives are close to symmetric. At a 50/50 vote they give Democrats {grp('bootstrap', 'D_seats_at_50pct', '{:.1f}')['alt']} seats, and a party that loses
+the statewide vote rarely wins a seat majority. They are also <i>very</i> responsive. With about 11 districts in the competitive band, a small statewide
+shift moves many seats: about {aswv('alternative_mean', 48):.0f} Democratic seats at 48%, {aswv('alternative_mean', 50):.0f} at 50% and {aswv('alternative_mean', 52):.0f} at 52%.</p>
+<p><b class="lead">The trade-off:</b> maximizing competitiveness produces maps where every election is close in most districts and the statewide
+winner gets a large seat bonus. That is the opposite of the enacted map, which barely responds at all, and both are far from the typical neutral map's
+gentle slope. Which point on that range is best is a policy choice, not a technical one. The search can aim anywhere on it: capping responsiveness, or
+targeting symmetry first, gives maps closer to the typical neutral ones. What the search settles is that lawful maps meeting every stated goal exist,
+and they are easy to find.</p>
+<p class="note">Not modeled: Voting Rights Act requirements and incumbent residence. Any alternative would need a VRA review before real use.
+Tables: <code>results/alternatives/</code>. Scripts: <code>optimize_maps.py</code>, <code>stress_test_alternatives.py</code>.</p>
+
+<h2>9. Traditional criteria</h2>
 {img("fig4_criteria.png", "Criteria")}
 <p>The neutral maps match or beat the enacted map on the criteria North Carolina says it uses. They split a median of
 {S['ens_splits_median']:.0f} counties vs the enacted {S['enacted_splits']}. Using cut edges as a compactness measure,
@@ -202,7 +264,7 @@ Tables: <code>results/simulations/</code>. Script: <code>simulate_elections.py</
 The enacted map's highest Black voting-age share in any district is {S['enacted_max_bvap']:.1f}% (down from {S['enacted2023_max_bvap']:.1f}% under the 2023
 map); the neutral median is {S['ens_max_bvap_median']:.1f}%.</p>
 
-<h2>9. Method and caveats</h2>
+<h2>10. Method and caveats</h2>
 <ul>
 <li><b>Data.</b> 2020-census precincts (2,666 VTDs) with population, voting-age population by race, and precinct-level results for 14 statewide
 contests 2016–2024, from Dave's Redistricting App's public VTD dataset. The adjacency graph comes from the same source.</li>
@@ -227,10 +289,11 @@ Compactness is measured by cut edges; area-based scores such as Polsby-Popper ne
 Every statistic uses exact 2020 precinct data.</li>
 </ul>
 <p class="note">Scripts: <code>build_enacted.py</code> (bill text → assignment), <code>run_ensemble.py</code> (sampler), <code>analyze.py</code> (scoring and figures),
-<code>maps.py</code> (maps and animation), <code>run_candidates.py</code> and <code>simulate_elections.py</code> (typical maps and simulated elections), <code>build_report.py</code> (this page). Inspiration: Jonathan Mattingly's Quantifying Gerrymandering
+<code>maps.py</code> (maps and animation), <code>run_candidates.py</code>, <code>simulator.py</code> and <code>simulate_elections.py</code> (typical maps and simulated elections), <code>optimize_maps.py</code> and <code>stress_test_alternatives.py</code> (alternative maps), <code>build_report.py</code> (this page). Inspiration: Jonathan Mattingly's Quantifying Gerrymandering
 work at Duke, used in <i>Common Cause v. Lewis</i> (2019).</p>
 <h2>Version history</h2>
 <ul class="note">
+<li><b>v1.4, December 30, 2026.</b> New section 8: a search for lawful maps that meet stated neutral goals, three alternative maps and their stress test, with figures 10 and 11 and <code>results/alternatives/</code>; later sections renumbered; the simulator moved to <code>simulator.py</code> (v1.3 results unchanged). Earlier findings unchanged.</li>
 <li><b>v1.3, December 29, 2026.</b> New section 7: five typical neutral maps and the enacted map face 10,000 simulated elections, with figures 8 and 9 and <code>results/simulations/</code>; later sections renumbered; a playbook for applying the method to any state (<code>PLAYBOOK.md</code>). Earlier findings unchanged.</li>
 <li><b>v1.2, December 29, 2026.</b> New section 5 on competitive districts, with figure 7 and
 <code>results/competitive_districts_by_election.csv</code>; later sections renumbered. Earlier findings unchanged.</li>

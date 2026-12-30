@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.4 — December 30, 2026
+
+- New report section 8, "Better maps exist: a search against stated goals": five neutral goals fixed before the search; 17% of neutral plans already meet them all; a short-burst ReCom search finds maps with about 11 competitive districts within the enacted map's county splits and compactness; three alternatives are rechecked and stress-tested, with figures 10 and 11 and tables in `results/alternatives/`.
+- New scripts: `optimize_maps.py` (search) and `stress_test_alternatives.py` (selection, rechecks, simulations).
+- The election simulator moved to `scripts/simulator.py`; `simulate_elections.py` imports it. v1.3 results reproduce exactly.
+- `PLAYBOOK.md` phase 6 now points to the new scripts and notes the competitiveness–responsiveness trade-off.
+- Later report sections renumbered (criteria is now 9, method 10). Earlier findings unchanged.
+
 ## v1.3 — December 29, 2026
 
 - New report section 7, "Stress test: thousands of simulated elections": five typical neutral maps (closest to the ensemble's median mix of safe, lean and competitive districts) and the enacted map each face 10,000 simulated elections, with figures 8 and 9 and tables in `results/simulations/`.

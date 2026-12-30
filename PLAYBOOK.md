@@ -13,7 +13,7 @@ It is a technical guide, not legal advice. Courts, statutes and state constituti
 | 3. Draw a neutral ensemble | What do maps look like when no one aims for an outcome? | `run_ensemble.py` | 100,000 plans with per-district vote shares |
 | 4. Diagnose | Is the enacted map an outlier, and how? | `analyze.py` | Seat counts, fingerprint, competitiveness, seats–votes, criteria |
 | 5. Stress-test | Does the outlier status hold across elections that could happen? | `run_candidates.py`, `simulate_elections.py` | Simulated seat distributions, bias, responsiveness |
-| 6. Find alternatives | Which lawful maps best meet stated goals? | not yet in this repository | A short list of candidate maps |
+| 6. Find alternatives | Which lawful maps best meet stated goals? | `optimize_maps.py`, `stress_test_alternatives.py` | Three alternative maps, rechecked and stress-tested |
 | 7. Communicate | What should a legislator or judge take away? | `build_report.py`, `one_pager.py`, `maps.py` | Report, one-page summary, maps, animation |
 
 ## Phase 1. Assemble data
@@ -72,7 +72,7 @@ The ensemble compares maps on past elections. A stress test asks how a map behav
 
 ## Phase 6. Find alternatives
 
-Diagnosis says what is wrong. Alternatives show that a better lawful map exists. This repository does not yet do this phase. The approach:
+Diagnosis says what is wrong. Alternatives show that a better lawful map exists. In this repository, `optimize_maps.py` runs the search and `stress_test_alternatives.py` picks, rechecks and stress-tests the results (report section 8). The approach:
 
 - **State the goals first, in public, before looking at outcomes:** for example, at least five competitive districts, responsiveness near the neutral median, bias within one seat of zero, county splits no higher than the enacted map's.
 - **Search.** Two standard methods:
@@ -80,6 +80,8 @@ Diagnosis says what is wrong. Alternatives show that a better lawful map exists.
   - optimize directly with "short bursts" of ReCom that keep the best plan found so far.
 - **Stress-test the short list** with Phase 5 to show the alternatives hold up across simulated elections.
 - **Guard against the obvious objection.** An optimizer aimed at a partisan target is a gerrymander by another name. Aim at neutral properties (competitiveness, responsiveness, symmetry) and keep every plan within the neutral ensemble's range on criteria.
+- **Check how many neutral plans already meet the goals.** In North Carolina, 17% of the 100,000 neutral plans meet all five goals. That alone shows the enacted map was a choice, not a necessity.
+- **Watch the trade-off.** Maximizing competitive districts produces knife-edge maps: about 11 of 14 districts within 45–55%, a seat swing of about 1.5 seats per point of statewide vote, and a large seat bonus for the statewide winner. Capping responsiveness, or scoring symmetry first, gives maps closer to the typical neutral one. Choose the target in public, before the search.
 
 ## Phase 7. Communicate
 
@@ -94,7 +96,7 @@ Diagnosis says what is wrong. Alternatives show that a better lawful map exists.
 1. Replace `data/dra_nc_2020/` with the state's precinct files and graph; update file names in `run_ensemble.py` (`load_graph`) and the election list (`ELECTIONS`).
 2. Set the district count (`N_DIST`), population tolerance (`EPS`) and county penalty (`COUNTY_SURCHARGE`) in `run_ensemble.py`.
 3. Replace `build_enacted.py` with a reader for the state's block-assignment file, or adapt its bill-text parser.
-4. Run `run_ensemble.py` for several seeds, then `analyze.py`, `run_candidates.py`, `simulate_elections.py`, `maps.py` and `build_report.py`.
+4. Run `run_ensemble.py` for several seeds, then `analyze.py`, `run_candidates.py`, `simulate_elections.py`, `optimize_maps.py` (several seeds), `stress_test_alternatives.py`, `maps.py` and `build_report.py`. Update the county-split and cut-edge limits in `optimize_maps.py` and `stress_test_alternatives.py` to the state's enacted map.
 5. Revisit every threshold that is a judgment call: competitive band, typical-map filters, candidate-effect size. Record each choice in the report.
 
 ## Pitfalls
