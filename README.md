@@ -2,7 +2,7 @@
 
 **[View the full report →](https://sprengle.github.io/nc-redistricting-ensemble/)** &nbsp;·&nbsp; **[One-page summary (PDF)](docs/NC_Redistricting_One_Pager.pdf)**
 
-Prepared by Scott Prengle, Raleigh, NC · December 2026 · Version 1.5 ([changelog](CHANGELOG.md))
+Prepared by Scott Prengle, Raleigh, NC · December 2026 · Version 1.6 ([changelog](CHANGELOG.md))
 
 ![Seats won under 14 statewide contests: enacted map vs neutral ensemble](results/fig3_all_elections.png)
 
@@ -88,13 +88,15 @@ python scripts/stress_test_alternatives.py   # writes results/alternatives/
 
 The shipped search results let you skip the four search lines.
 
-**Design knobs (about 25 minutes).** Searches with a responsiveness cap, then measures the trade-offs and the drift test in report section 9:
+**Design knobs (about 35 minutes).** Searches with a responsiveness cap, then measures the trade-offs and the drift test in report section 9:
 
 ```
 python scripts/optimize_maps.py 501 3000 results/design_knobs/search_cap045_501.npz 10 0.45
 python scripts/optimize_maps.py 502 3000 results/design_knobs/search_cap045_502.npz 10 0.45
 python scripts/optimize_maps.py 801 3000 results/design_knobs/search_cap080_801.npz 10 0.8
 python scripts/optimize_maps.py 802 3000 results/design_knobs/search_cap080_802.npz 10 0.8
+python scripts/optimize_maps.py 901 3000 results/design_knobs/search_wide093_901.npz 10 0.93 wide
+python scripts/optimize_maps.py 902 3000 results/design_knobs/search_wide093_902.npz 10 0.93 wide
 python scripts/design_knobs.py               # writes results/design_knobs/
 ```
 

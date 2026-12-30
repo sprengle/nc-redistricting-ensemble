@@ -89,6 +89,8 @@ kimp = pd.read_csv(f"{DK}/knob_impacts_neutral.csv")
 kcap = pd.read_csv(f"{DK}/capped_maps_selected.csv")
 kst = pd.read_csv(f"{DK}/stress_test_summary.csv")
 kdr = pd.read_csv(f"{DK}/drift_durability.csv")
+kss = pd.read_csv(f"{DK}/steepness_simulated.csv").set_index("group")
+kneu = pd.read_csv(f"{DK}/steepness_neutral.csv").set_index("statistic")
 kb = kst[kst.method == "bootstrap"].set_index("map")
 def krange(names, col, fmt):
     v = kb.loc[names, col]
@@ -99,8 +101,9 @@ setting_rows = "".join(
     f"<td>{krange(n, 'pct_R_lost_vote_won_majority', '{:.0f}%')}</td><td>{krange(n, 'pct_D_lost_vote_won_majority', '{:.0f}%')}</td>"
     f"<td>{krange(n, 'districts_flip_prob_10_90', '{:.0f}')}</td></tr>"
     for lab, n in [("Enacted 2025", ["Enacted 2025"]), ("Typical neutral maps (5)", TYP), ("Search, responsiveness capped at 0.45", ["Capped 0.45"]),
-                   ("Search, capped at 0.8", ["Capped 0.8"]), ("Search, uncapped (3 maps)", ALTS)])
-c45 = kcap[kcap.setting.str.contains("0.45")].iloc[0]; c80 = kcap[kcap.setting.str.contains("0.8")].iloc[0]
+                   ("Search, capped at 0.8", ["Capped 0.8"]), ("Search, uncapped (3 maps)", ALTS),
+                   ("Search, wide-range cap 0.93", ["Wide cap 0.93"])])
+c45 = kcap[kcap.setting.str.contains("0.45")].iloc[0]; c80 = kcap[kcap.setting.str.contains("cap 0.8")].iloc[0]; cw = kcap[kcap.setting.str.startswith("Wide")].iloc[0]
 fr_mid = kfr[(kfr.resp_from == 0.4)].iloc[0]
 band = kimp[kimp.knob == "competitive band"].set_index("setting").median_competitive
 spl = kimp[kimp.knob == "county splits"].set_index("setting").median_competitive
@@ -115,7 +118,7 @@ def drow(lab, names):
 drift_rows = "".join(drow(l, n) for l, n in [("Enacted 2025", ["Enacted 2025"]), ("Typical neutral maps (5)", TYP),
                                             ("Neutral candidate pool, median (1,000 maps)", ["Neutral candidate pool (1,000) median"]),
                                             ("Search, capped at 0.45", ["Capped 0.45"]), ("Search, capped at 0.8", ["Capped 0.8"]),
-                                            ("Search, uncapped (3 maps)", ALTS)])
+                                            ("Search, uncapped (3 maps)", ALTS), ("Search, wide-range cap 0.93", ["Wide cap 0.93"])])
 en_drift = dp.loc["Enacted 2025"]
 sim_rows = "".join(
     f"<tr><td>{lab}</td><td>{en_(df, c, 'bootstrap', f)} / {en_(df, c, 'factor', f)}</td>"
@@ -308,9 +311,17 @@ within the county-split and compactness limits. Under simulated elections the ca
 <p><b class="lead">How a knob is defined matters as much as its value.</b> The cap was measured as a uniform two-point swing. The search met it on paper by placing competitive
 districts just outside that window: after a swing to a tied vote, the 0.45-capped map has about 9 districts sitting 2–5 points from 50% and fewer than 2 within 2 points
 (a typical neutral map has about 3 and 2). So the map is flat right at 50/50 and steep a few points away. A cap that is to hold must be measured over the
-whole range that matters, for example 45–55%, or under simulated elections like these. The tighter cap also bought some flatness at a price: its map leans slightly Republican
+whole range that matters. The tighter cap also bought some flatness at a price: its map leans slightly Republican
 at 50/50 ({kb.loc["Capped 0.45", "D_seats_at_50pct"]:.1f} Democratic seats), and Democrats who win the statewide vote still lose the seat majority
 {kb.loc["Capped 0.45", "pct_R_lost_vote_won_majority"]:.0f}% of the time.</p>
+<p><b class="lead">A cap measured properly holds.</b> A third search capped the <i>steepest</i> two-point stretch of the seats–votes curve anywhere between 45% and 55%
+at {kneu.loc["neutral median", "steepest_2pt_stretch_45_55"]:.2f} seats per point, the neutral median. That leaves nowhere to hide steepness. In simulated elections the resulting map's
+steepest stretch is {kss.loc["Wide-range cap 0.93", "steepest_simulated_2pt_stretch_45_55"]:.2f}, against {kss.loc["Capped at 0.45", "steepest_simulated_2pt_stretch_45_55"]:.2f} and
+{kss.loc["Capped at 0.8", "steepest_simulated_2pt_stretch_45_55"]:.2f} for the two-point caps, {kss.loc["Uncapped alternatives (3)", "steepest_simulated_2pt_stretch_45_55"]:.2f} uncapped,
+{kss.loc["Enacted 2025", "steepest_simulated_2pt_stretch_45_55"]:.2f} for the enacted map's cliff and {kss.loc["Typical neutral (5)", "steepest_simulated_2pt_stretch_45_55"]:.2f} for the typical
+neutral maps pooled. It keeps {cw.competitive_avg:.1f} competitive districts, still far above the neutral median, with {int(cw.county_splits)} county splits.
+It meets the fairness goal with half a seat to spare ({cw.seats_at_50:.1f} Democratic seats at 50/50, inside the one-seat goal), but in simulation Democrats who win the
+statewide vote still lose the seat majority {kb.loc["Wide cap 0.93", "pct_R_lost_vote_won_majority"]:.0f}% of the time. A tighter symmetry tolerance is the next knob to test.</p>
 <p><b class="lead">Knobs that cost little:</b></p>
 <ul>
 <li><b>County splits.</b> Among neutral plans, those splitting 9 or fewer counties have a median of {spl.iloc[0]:.1f} competitive districts; those splitting 16 or more have {spl.iloc[-1]:.1f}.
@@ -331,7 +342,7 @@ which is when redistricting happens anyway.</p>
 <p><b class="lead">The design choices, in one place:</b></p>
 <table><tr><th>Knob</th><th>Options</th><th>What it changes</th></tr>
 <tr><td>Responsiveness target</td><td>neutral median (≈0.45) to ≈1.5 seats per point</td><td>Seat swing per point of vote; size of the winner's bonus; how often the vote loser wins the seats</td></tr>
-<tr><td>How responsiveness is measured</td><td>uniform ±2-point swing, wider band, simulated elections</td><td>Whether the target actually holds or can be met on paper only</td></tr>
+<tr><td>How responsiveness is measured</td><td>uniform ±2-point swing, steepest stretch over 45–55%, simulated elections</td><td>Whether the target holds: the ±2-point cap was met on paper only; the 45–55% cap held in simulation</td></tr>
 <tr><td>Competitive band</td><td>42.5–57.5%, 45–55%, 47.5–52.5%</td><td>The count itself; a narrow band rewards knife-edge seats</td></tr>
 <tr><td>Partisan symmetry</td><td>seats at 50/50 within 0.5 or 1 of 7</td><td>Fairness at a tied vote; 60% of neutral plans are already within 1 seat</td></tr>
 <tr><td>County splits, compactness</td><td>enacted map's values or tighter</td><td>Little effect on competitiveness or fairness among neutral plans</td></tr>
@@ -376,6 +387,7 @@ Every statistic uses exact 2020 precinct data.</li>
 work at Duke, used in <i>Common Cause v. Lewis</i> (2019).</p>
 <h2>Version history</h2>
 <ul class="note">
+<li><b>v1.6, December 30, 2026.</b> Section 9 adds a search that caps the steepest two-point stretch of the seats–votes curve over 45–55%; the cap holds in simulated elections, at the cost of fewer competitive districts. Earlier findings unchanged.</li>
 <li><b>v1.5, December 30, 2026.</b> New section 9 on the design knobs: competitiveness vs responsiveness across neutral plans, searches with responsiveness capped at 0.45 and 0.8, what county-split, compactness and band choices cost, and a durability test against population drift, with figures 12 and 13 and <code>results/design_knobs/</code>; later sections renumbered. Earlier findings unchanged.</li>
 <li><b>v1.4, December 30, 2026.</b> New section 8: a search for lawful maps that meet stated neutral goals, three alternative maps and their stress test, with figures 10 and 11 and <code>results/alternatives/</code>; later sections renumbered; the simulator moved to <code>simulator.py</code> (v1.3 results unchanged). Earlier findings unchanged.</li>
 <li><b>v1.3, December 29, 2026.</b> New section 7: five typical neutral maps and the enacted map face 10,000 simulated elections, with figures 8 and 9 and <code>results/simulations/</code>; later sections renumbered; a playbook for applying the method to any state (<code>PLAYBOOK.md</code>). Earlier findings unchanged.</li>

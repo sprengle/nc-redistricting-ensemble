@@ -1,0 +1,13 @@
+map,steepest_2pt_stretch_45_55,responsiveness_pm2
+Enacted 2025,1.25,0.125
+Typical 1,0.75,0.446
+Typical 2,0.714,0.536
+Typical 3,0.893,0.661
+Typical 4,0.893,0.5
+Typical 5,1.071,0.393
+Alternative 1,2.0,1.571
+Alternative 2,2.0,1.518
+Alternative 3,1.964,1.679
+Capped 0.45,1.929,0.446
+Capped 0.8,2.179,0.786
+Wide cap 0.93,0.929,0.893

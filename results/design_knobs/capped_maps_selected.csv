@@ -1,3 +1,4 @@
 setting,search_file,burst,plans_saved,plans_meeting_goals,competitive_avg,seats_at_50,responsiveness,county_splits,cut_edges,max_pop_deviation_pct,contiguous
 Responsiveness cap 0.45,search_cap045_501.npz,1836,79,14,10.0,6.5,0.446,12,740,0.952,True
 Responsiveness cap 0.8,search_cap080_801.npz,1444,92,69,10.71,7.07,0.786,12,687,0.965,True
+"Wide-range cap 0.93 (steepest 2-point stretch, 45-55%)",search_wide093_902.npz,2922,46,42,9.07,6.5,0.893,11,670,0.938,True

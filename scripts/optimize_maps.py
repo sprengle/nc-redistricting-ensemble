@@ -9,11 +9,13 @@ Goals were fixed before the search (see report section 8 and PLAYBOOK.md, phase 
 
 Search score = average competitive districts - 2 x (|seats at 50/50 - 7| - 0.5, if positive).
 Optional responsiveness cap (report section 9): plans above it lose 10 points per seat-per-point of excess.
+CAP_MODE "pm2" measures responsiveness over a uniform +/-2-point swing; "wide" caps the steepest 2-point stretch
+of the mean seats-votes curve anywhere between 45% and 55% statewide, which a map cannot meet by moving districts just outside +/-2.
 Plans over the county-split or cut-edge limit score below every plan within them.
 Short bursts (Cannon et al. 2022): run BURST ReCom steps from the current best plan, keep the best plan seen
 in the burst if it scores at least as well, repeat. Every strict improvement is saved with its assignment.
 
-Usage: python optimize_maps.py SEED N_BURSTS OUTFILE.npz [BURST=10] [RESP_CAP]
+Usage: python optimize_maps.py SEED N_BURSTS OUTFILE.npz [BURST=10] [RESP_CAP] [CAP_MODE=pm2|wide]
 """
 import os as _os
 ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
@@ -28,6 +30,8 @@ from gerrychain.tree import recursive_tree_part
 
 MAX_SPLITS, MAX_CUT = 12, 747
 RESP_CAP = None            # seats per point; None = no cap
+CAP_MODE = "pm2"
+SHIFTS = np.round(np.arange(-0.05, 0.0501, 0.01), 2)   # statewide 45% ... 55%
 COMP_LO, COMP_HI = 0.45, 0.55
 
 
@@ -39,14 +43,18 @@ def plan_metrics(part, graph, state):
     adj = sh + (0.5 - state)[:, None]
     seats50 = float((adj > 0.5).sum(1).mean())
     resp = float((((adj + 0.02) > 0.5).sum(1) - ((adj - 0.02) > 0.5).sum(1)).mean() / 4)
-    return comp, seats50, resp, n_split_counties(part, graph), len(part["cut_edges"])
+    out = (comp, seats50, resp, n_split_counties(part, graph), len(part["cut_edges"]))
+    if CAP_MODE == "wide":
+        curve = np.array([((adj + d) > 0.5).sum(1).mean() for d in SHIFTS])
+        out += (float(((curve[2:] - curve[:-2]) / 2).max()),)     # steepest 2-point stretch, 45-55%
+    return out
 
 
 def score(m):
-    comp, seats50, resp, splits, cut = m
+    comp, seats50, resp, splits, cut = m[:5]
     s = comp - 2 * max(0.0, abs(seats50 - 7) - 0.5)
     if RESP_CAP is not None:
-        s -= 10 * max(0.0, resp - RESP_CAP)
+        s -= 10 * max(0.0, (m[5] if CAP_MODE == "wide" else resp) - RESP_CAP)
     if splits > MAX_SPLITS or cut > MAX_CUT:
         s = -100 - max(0, splits - MAX_SPLITS) - max(0, cut - MAX_CUT) / 10
     return s
@@ -99,4 +107,6 @@ def main(seed, n_bursts, outfile, burst=10):
 if __name__ == "__main__":
     if len(sys.argv) > 5:
         RESP_CAP = float(sys.argv[5])
+    if len(sys.argv) > 6:
+        CAP_MODE = sys.argv[6]
     main(int(sys.argv[1]), int(sys.argv[2]), sys.argv[3], *(int(a) for a in sys.argv[4:5]))

@@ -10,6 +10,7 @@ years_ahead,map,competitive_avg,seats_at_50,change_in_seats_at_50
 0,Alternative 3,10.93,6.64,0.0
 0,Capped 0.45,10.0,6.5,0.0
 0,Capped 0.8,10.71,7.07,0.0
+0,Wide cap 0.93,9.07,6.5,0.0
 0,"Neutral candidate pool (1,000) median",5.29,6.07,
 4,Enacted 2025,4.71,3.0,-0.07
 4,Typical 1,4.79,5.5,-0.36
@@ -22,6 +23,7 @@ years_ahead,map,competitive_avg,seats_at_50,change_in_seats_at_50
 4,Alternative 3,9.86,6.64,0.0
 4,Capped 0.45,9.36,6.14,-0.36
 4,Capped 0.8,9.07,7.14,0.07
+4,Wide cap 0.93,8.36,5.71,-0.79
 4,"Neutral candidate pool (1,000) median",5.07,6.0,-0.21
 8,Enacted 2025,4.29,3.0,-0.07
 8,Typical 1,4.43,5.36,-0.5
@@ -34,4 +36,5 @@ years_ahead,map,competitive_avg,seats_at_50,change_in_seats_at_50
 8,Alternative 3,9.43,7.14,0.5
 8,Capped 0.45,9.0,6.29,-0.21
 8,Capped 0.8,8.36,7.14,0.07
+8,Wide cap 0.93,7.93,5.43,-1.07
 8,"Neutral candidate pool (1,000) median",4.86,6.0,-0.21

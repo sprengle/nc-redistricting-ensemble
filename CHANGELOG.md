@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.6 — December 30, 2026
+
+- Section 9: a third search caps the steepest 2-point stretch of the seats–votes curve anywhere between 45% and 55% at the neutral median (0.93 seats per point). The cap holds in simulated elections (0.94), unlike the ±2-point caps (1.43–1.46). The map keeps about 9 competitive districts and meets the symmetry goal (6.5 seats at 50/50, within one seat of 7).
+- `optimize_maps.py` takes a cap mode (`pm2` or `wide`). `design_knobs.py` adds the new map and writes `steepness_simulated.csv`, `steepness_named_maps.csv` and `steepness_neutral.csv`. v1.5 results unchanged.
+- `PLAYBOOK.md` design-choices table updated with the new finding.
+
 ## v1.5 — December 30, 2026
 
 - New report section 9, "The design knobs": competitiveness vs responsiveness across the neutral plans (figure 12); searches with responsiveness capped at 0.45 and 0.8 and their stress test (figure 13); what county-split, compactness and competitive-band choices cost; a durability test that projects the 2016–2024 precinct trend forward 4 and 8 years; a design-choices table.

@@ -90,9 +90,9 @@ These are policy decisions, not technical ones. Each changes which maps win. Rep
 | Choice | Typical options | What it changes | NC finding |
 |---|---|---|---|
 | Responsiveness target | neutral median up to about 1.5 seats per point | Seat swing per point of vote, the winner's bonus, how often the vote loser wins the seats | Uncapped search: 1.5 seats per point; caps at 0.45 and 0.8 gave 0.76 and 1.04 in simulated elections |
-| How responsiveness is measured | uniform ±2-point swing, a wider band, simulated elections | Whether the target holds, or is met on paper only | A ±2-point cap was gamed: competitive districts moved to 2–5 points from 50/50 |
+| How responsiveness is measured | uniform ±2-point swing, the steepest 2-point stretch over 45–55%, simulated elections | Whether the target holds, or is met on paper only | A ±2-point cap was gamed: competitive districts moved to 2–5 points from 50/50. A cap on the steepest stretch over 45–55% held in simulation (0.94 vs 0.93 cap), with about 9 competitive districts |
 | Competitive band | 42.5–57.5%, 45–55%, 47.5–52.5% | The count of "competitive" districts itself | Median neutral plan: 7.2, 5.1 and 2.6 competitive districts |
-| Partisan symmetry | seats at 50/50 within 0.5 or 1 of half | Fairness at a tied vote | Cheap to meet: 60% of neutral plans already do |
+| Partisan symmetry | seats at 50/50 within 0.5 or 1 of half | Fairness at a tied vote | Cheap to meet: 60% of neutral plans already do. |
 | County splits, compactness | the enacted map's values or tighter | Traditional criteria | Little effect on competitiveness or fairness |
 | Durability review | each census, or a mid-decade check | Whether the balance survives population movement | Packed maps hold their bias; balanced maps drift up to about 1 seat in 8 years |
 | Legal requirements | VRA districts, incumbents, communities of interest | What is lawful at all | Not modeled here; need their own review |
