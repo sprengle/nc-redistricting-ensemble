@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.5 — December 30, 2026
+
+- New report section 9, "The design knobs": competitiveness vs responsiveness across the neutral plans (figure 12); searches with responsiveness capped at 0.45 and 0.8 and their stress test (figure 13); what county-split, compactness and competitive-band choices cost; a durability test that projects the 2016–2024 precinct trend forward 4 and 8 years; a design-choices table.
+- Finding: a responsiveness cap measured over a ±2-point swing is met on paper but not in simulated elections. Targets should be defined over the range they must hold.
+- `optimize_maps.py` takes an optional responsiveness cap. New script `design_knobs.py`; results in `results/design_knobs/`.
+- `PLAYBOOK.md` gains a "Design choices to settle before the search" table.
+- Later report sections renumbered (criteria is now 10, method 11). Earlier findings unchanged.
+
 ## v1.4 — December 30, 2026
 
 - New report section 8, "Better maps exist: a search against stated goals": five neutral goals fixed before the search; 17% of neutral plans already meet them all; a short-burst ReCom search finds maps with about 11 competitive districts within the enacted map's county splits and compactness; three alternatives are rechecked and stress-tested, with figures 10 and 11 and tables in `results/alternatives/`.

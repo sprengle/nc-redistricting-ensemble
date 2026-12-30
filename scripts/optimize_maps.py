@@ -8,11 +8,12 @@ Goals were fixed before the search (see report section 8 and PLAYBOOK.md, phase 
   * county splits at most 12 and cut edges at most 747 (the enacted map's values)
 
 Search score = average competitive districts - 2 x (|seats at 50/50 - 7| - 0.5, if positive).
+Optional responsiveness cap (report section 9): plans above it lose 10 points per seat-per-point of excess.
 Plans over the county-split or cut-edge limit score below every plan within them.
 Short bursts (Cannon et al. 2022): run BURST ReCom steps from the current best plan, keep the best plan seen
 in the burst if it scores at least as well, repeat. Every strict improvement is saved with its assignment.
 
-Usage: python optimize_maps.py SEED N_BURSTS OUTFILE.npz [BURST=10]
+Usage: python optimize_maps.py SEED N_BURSTS OUTFILE.npz [BURST=10] [RESP_CAP]
 """
 import os as _os
 ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
@@ -26,6 +27,7 @@ from gerrychain.proposals import recom
 from gerrychain.tree import recursive_tree_part
 
 MAX_SPLITS, MAX_CUT = 12, 747
+RESP_CAP = None            # seats per point; None = no cap
 COMP_LO, COMP_HI = 0.45, 0.55
 
 
@@ -41,8 +43,10 @@ def plan_metrics(part, graph, state):
 
 
 def score(m):
-    comp, seats50, _, splits, cut = m
+    comp, seats50, resp, splits, cut = m
     s = comp - 2 * max(0.0, abs(seats50 - 7) - 0.5)
+    if RESP_CAP is not None:
+        s -= 10 * max(0.0, resp - RESP_CAP)
     if splits > MAX_SPLITS or cut > MAX_CUT:
         s = -100 - max(0, splits - MAX_SPLITS) - max(0, cut - MAX_CUT) / 10
     return s
@@ -93,4 +97,6 @@ def main(seed, n_bursts, outfile, burst=10):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 5:
+        RESP_CAP = float(sys.argv[5])
     main(int(sys.argv[1]), int(sys.argv[2]), sys.argv[3], *(int(a) for a in sys.argv[4:5]))

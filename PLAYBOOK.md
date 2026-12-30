@@ -13,7 +13,7 @@ It is a technical guide, not legal advice. Courts, statutes and state constituti
 | 3. Draw a neutral ensemble | What do maps look like when no one aims for an outcome? | `run_ensemble.py` | 100,000 plans with per-district vote shares |
 | 4. Diagnose | Is the enacted map an outlier, and how? | `analyze.py` | Seat counts, fingerprint, competitiveness, seats–votes, criteria |
 | 5. Stress-test | Does the outlier status hold across elections that could happen? | `run_candidates.py`, `simulate_elections.py` | Simulated seat distributions, bias, responsiveness |
-| 6. Find alternatives | Which lawful maps best meet stated goals? | `optimize_maps.py`, `stress_test_alternatives.py` | Three alternative maps, rechecked and stress-tested |
+| 6. Find alternatives | Which lawful maps best meet stated goals? | `optimize_maps.py`, `stress_test_alternatives.py`, `design_knobs.py` | Three alternative maps, rechecked and stress-tested |
 | 7. Communicate | What should a legislator or judge take away? | `build_report.py`, `one_pager.py`, `maps.py` | Report, one-page summary, maps, animation |
 
 ## Phase 1. Assemble data
@@ -82,6 +82,22 @@ Diagnosis says what is wrong. Alternatives show that a better lawful map exists.
 - **Guard against the obvious objection.** An optimizer aimed at a partisan target is a gerrymander by another name. Aim at neutral properties (competitiveness, responsiveness, symmetry) and keep every plan within the neutral ensemble's range on criteria.
 - **Check how many neutral plans already meet the goals.** In North Carolina, 17% of the 100,000 neutral plans meet all five goals. That alone shows the enacted map was a choice, not a necessity.
 - **Watch the trade-off.** Maximizing competitive districts produces knife-edge maps: about 11 of 14 districts within 45–55%, a seat swing of about 1.5 seats per point of statewide vote, and a large seat bonus for the statewide winner. Capping responsiveness, or scoring symmetry first, gives maps closer to the typical neutral one. Choose the target in public, before the search.
+
+### Design choices to settle before the search
+
+These are policy decisions, not technical ones. Each changes which maps win. Report section 9 measures them for North Carolina (`design_knobs.py`).
+
+| Choice | Typical options | What it changes | NC finding |
+|---|---|---|---|
+| Responsiveness target | neutral median up to about 1.5 seats per point | Seat swing per point of vote, the winner's bonus, how often the vote loser wins the seats | Uncapped search: 1.5 seats per point; caps at 0.45 and 0.8 gave 0.76 and 1.04 in simulated elections |
+| How responsiveness is measured | uniform ±2-point swing, a wider band, simulated elections | Whether the target holds, or is met on paper only | A ±2-point cap was gamed: competitive districts moved to 2–5 points from 50/50 |
+| Competitive band | 42.5–57.5%, 45–55%, 47.5–52.5% | The count of "competitive" districts itself | Median neutral plan: 7.2, 5.1 and 2.6 competitive districts |
+| Partisan symmetry | seats at 50/50 within 0.5 or 1 of half | Fairness at a tied vote | Cheap to meet: 60% of neutral plans already do |
+| County splits, compactness | the enacted map's values or tighter | Traditional criteria | Little effect on competitiveness or fairness |
+| Durability review | each census, or a mid-decade check | Whether the balance survives population movement | Packed maps hold their bias; balanced maps drift up to about 1 seat in 8 years |
+| Legal requirements | VRA districts, incumbents, communities of interest | What is lawful at all | Not modeled here; need their own review |
+
+**Rule of thumb:** define every target in the same terms you will test it in, over the full range of plausible elections. A target measured narrowly will be met narrowly.
 
 ## Phase 7. Communicate
 

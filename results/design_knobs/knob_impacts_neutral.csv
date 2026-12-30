@@ -1,0 +1,12 @@
+knob,setting,neutral_plans,median_competitive,median_seats_at_50,median_responsiveness
+competitive band,42.5-57.5% (wide),100000,7.21,6.07,0.446
+competitive band,45-55% (used here),100000,5.14,6.07,0.446
+competitive band,47.5-52.5% (narrow),100000,2.57,6.07,0.446
+county splits,<= 9,12354,5.29,6.07,0.464
+county splits,10-12,54920,5.21,6.07,0.464
+county splits,13-15,30181,5.0,6.14,0.429
+county splits,>= 16,2545,4.86,6.07,0.393
+compactness,most compact quarter (< 619 cut edges),24584,5.29,6.14,0.464
+compactness,619-645,25232,5.14,6.07,0.446
+compactness,645-671,24966,5.07,6.07,0.446
+compactness,least compact quarter (>= 671),25218,5.0,6.07,0.446
