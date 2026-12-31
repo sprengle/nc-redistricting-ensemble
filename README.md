@@ -2,7 +2,7 @@
 
 **[View the full report →](https://sprengle.github.io/nc-redistricting-ensemble/)** &nbsp;·&nbsp; **[One-page summary (PDF)](docs/NC_Redistricting_One_Pager.pdf)**
 
-Prepared by Scott Prengle, Raleigh, NC · December 2026 · Version 1.6 ([changelog](CHANGELOG.md))
+Prepared by Scott Prengle, Raleigh, NC · December 2026 · Version 1.8 ([changelog](CHANGELOG.md)) · [Online supplement to the bulletin](docs/supplement.md)
 
 ![Seats won under 14 statewide contests: enacted map vs neutral ensemble](results/fig3_all_elections.png)
 

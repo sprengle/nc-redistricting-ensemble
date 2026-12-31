@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.8 — December 31, 2026
+
+Checks for Round 2 peer review of the bulletin *Outlier by Design*, and its online supplement. No new map searches; v1.7 results are unchanged.
+
+- New script `scripts/review_round2.py`; results in `results/round2/`.
+- Effective sample size for the 40–60% steepest stretch (about 1,008 across both chains): 20 of 100,000 neutral plans are as steep as the enacted map (0.02%), with an autocorrelation-adjusted 95% upper bound of 0.33%. The report now says "steeper than at least 99.7%" in place of "99.98%".
+- District positions after a uniform swing to 50/50 for every named map, including all three capped maps.
+- 2026 check against a common House offset: with the 2024 House-minus-president gap (−0.33 points), the expected seat count is 11.30; each further point removes about 1.8 seats.
+- New `docs/supplement.md` (Tables S1–S6), built by `scripts/build_supplement.py` from the results files, with SHA-256 hashes of the input data.
+- README version label updated (it had stayed at v1.6).
+
 ## v1.7 — December 31, 2026
 
 Analyses for Round 1 peer review of the Prengle Research bulletin *Outlier by Design*. No new map searches; v1.6 results are unchanged. v1.6 is tagged as the version reviewers saw.

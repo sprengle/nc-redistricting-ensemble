@@ -1,0 +1,13 @@
+map,within_2_pts,between_2_and_5_pts,within_5_pts
+Enacted 2025,0.5,3.07,3.57
+Typical 1,1.79,2.71,4.5
+Typical 2,2.14,3.0,5.14
+Typical 3,2.64,2.5,5.14
+Typical 4,2.0,3.64,5.64
+Typical 5,1.57,3.36,4.93
+Alternative 1,6.29,5.5,11.79
+Alternative 2,6.07,5.5,11.57
+Alternative 3,6.71,4.71,11.43
+Capped 0.45,1.79,8.86,10.64
+Capped 0.8,3.14,7.93,11.07
+Wide cap 0.93,3.57,5.0,8.57

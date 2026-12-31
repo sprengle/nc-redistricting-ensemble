@@ -1,0 +1,4 @@
+chain,n_recorded,ess,n_at_least_enacted,raw_share_pct,ess_adjusted_95pct_upper_bound_pct,enacted_steepest_40_60
+chain_11.npz,50000,648.4,11,,,
+chain_22.npz,50000,359.8,9,,,
+both,100000,1008.2,20,0.02,0.33,2.1428571428571423
