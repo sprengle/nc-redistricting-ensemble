@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.7 — December 31, 2026
+
+Analyses for Round 1 peer review of the Prengle Research bulletin *Outlier by Design*. No new map searches; v1.6 results are unchanged. v1.6 is tagged as the version reviewers saw.
+
+- New script `scripts/review_round1.py`; results in `results/round1/`.
+- Candidate-effect sensitivity (0 to 2 times the estimate, with and without a common House offset): the enacted map's wrong-winner rate stays at 77–86%; typical maps 18–49%.
+- Validation that leaves out whole election years: 91–93% coverage of nominal 90% ranges (geographic component; candidate effects can't be validated on statewide contests).
+- Stress test on all 1,000 candidate-pool plans: the enacted map's wrong-winner rate and seats at 50/50 lie outside the whole pool.
+- 2026 district-level check: consistent at the aggregate level (mean 11.86 seats at 57.69%), but no more accurate district by district than uniform-swing baselines.
+- Simulated steepness with 4,000 draws per step and bootstrap intervals: the wide-cap map's steepest stretch is 0.96 (90% interval 0.95–0.98), slightly above its 0.93 cap. This corrects v1.6's "holds (0.94)": it came close. The ±2-point caps reach 1.42–1.44.
+- Location of steepness: the enacted map is unremarkable over 45–55% (1.25) but the steepest 0.02% of neutral maps over 40–60% (2.14, centred at 57%).
+- Drift scenarios (none, half, same, 1.5 times, reversal); 2023-map tail shares; a joint test across the 14 contests (no neutral plan matches the enacted map in 12 or more).
+- Code note: the responsiveness caps in `optimize_maps.py` are score penalties, not hard constraints; the selected maps meet them on paper.
+- Report section 9, its design-choices table, section 6 and `PLAYBOOK.md` corrected to match: the wide-range cap comes close rather than holding; the ±2-point caps overshoot their own measure by 30–70%; caps described as score penalties; the 40–60% steepness result added; the seven seats Democrats gained are measured against the 2024 result.
+
 ## v1.6 — December 30, 2026
 
 - Section 9: a third search caps the steepest 2-point stretch of the seats–votes curve anywhere between 45% and 55% at the neutral median (0.93 seats per point). The cap holds in simulated elections (0.94), unlike the ±2-point caps (1.43–1.46). The map keeps about 9 competitive districts and meets the symmetry goal (6.5 seats at 50/50, within one seat of 7).

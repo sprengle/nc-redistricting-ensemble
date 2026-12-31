@@ -92,6 +92,9 @@ kdr = pd.read_csv(f"{DK}/drift_durability.csv")
 kss = pd.read_csv(f"{DK}/steepness_simulated.csv").set_index("group")
 kneu = pd.read_csv(f"{DK}/steepness_neutral.csv").set_index("statistic")
 kb = kst[kst.method == "bootstrap"].set_index("map")
+R1 = f"{OUT}/round1"
+r1ci = pd.read_csv(f"{R1}/steepness_ci.csv").set_index("group")
+r1loc = pd.read_csv(f"{R1}/steepness_location.csv").set_index("map")
 def krange(names, col, fmt):
     v = kb.loc[names, col]
     return fmt.format(v.min()) if v.min() == v.max() else fmt.format(v.min()) + "–" + fmt.format(v.max())
@@ -235,7 +238,7 @@ outcomes, then flipping many seats at once. The curve assumes a uniform statewid
 as a picture of structural vulnerability, not a forecast of any one election. At an even 50/50 statewide vote the enacted map gives Democrats {sv50['enacted_D_seats']:.0f} seats
 vs a neutral median of {sv50['ens_median_D']:.0f}. At 55% D it gives {sv55['enacted_D_seats']:.0f} vs {sv55['ens_median_D']:.0f}.
 November 2026 was that wave. After recounts, North Carolina elected 11 Democrats and 3 Republicans, the mirror image of the 11R–3D outcome the map
-was designed to produce. Democrats flipped seven seats. Don Davis held the redrawn NC-1, Chuck Hubbard unseated Virginia Foxx in NC-5 by 330 votes after a recount,
+was designed to produce. Democrats gained seven seats relative to the 2024 result (10R–4D on the 2023 map). Don Davis held the redrawn NC-1, Chuck Hubbard unseated Virginia Foxx in NC-5 by 330 votes after a recount,
 and Republican Pat Harrigan held NC-10 after his opponent conceded during a recount.</p>
 
 <h2>7. Stress test: thousands of simulated elections</h2>
@@ -304,7 +307,7 @@ the most competitive has {fr_mid.max_competitive_within_limits_and_bias:.1f} com
 {img("design_knobs/fig12_competitiveness_vs_responsiveness.png", "Competitiveness vs responsiveness")}
 <p class="note">Shaded hexagons: neutral plans. Responsiveness here is the uniform-swing measure the search used; the stress test below measures it under realistic swings.</p>
 <p><b class="lead">Capping responsiveness:</b> the search was rerun with responsiveness capped at 0.45 (the neutral median) and 0.8 (about the neutral 95th percentile),
-keeping every other goal. Both searches still found maps with about 10–11 competitive districts ({c45.competitive_avg:.1f} and {c80.competitive_avg:.1f}),
+keeping every other goal. The cap is a score penalty (10 points per seat-per-point of excess), not a hard limit; the maps kept meet it on paper. Both searches still found maps with about 10–11 competitive districts ({c45.competitive_avg:.1f} and {c80.competitive_avg:.1f}),
 within the county-split and compactness limits. Under simulated elections the caps lower responsiveness, but not to their stated values:</p>
 {img("design_knobs/fig13_seats_votes_by_setting.png", "Seats-votes by setting")}
 <table><tr><th>Map (main method)</th><th>Seats per point, 48–52%</th><th>D seats at 50/50</th><th>D win vote, R majority</th><th>R win vote, D majority</th><th>Districts with 10–90% flip chance</th></tr>{setting_rows}</table>
@@ -314,12 +317,17 @@ districts just outside that window: after a swing to a tied vote, the 0.45-cappe
 whole range that matters. The tighter cap also bought some flatness at a price: its map leans slightly Republican
 at 50/50 ({kb.loc["Capped 0.45", "D_seats_at_50pct"]:.1f} Democratic seats), and Democrats who win the statewide vote still lose the seat majority
 {kb.loc["Capped 0.45", "pct_R_lost_vote_won_majority"]:.0f}% of the time.</p>
-<p><b class="lead">A cap measured properly holds.</b> A third search capped the <i>steepest</i> two-point stretch of the seats–votes curve anywhere between 45% and 55%
-at {kneu.loc["neutral median", "steepest_2pt_stretch_45_55"]:.2f} seats per point, the neutral median. That leaves nowhere to hide steepness. In simulated elections the resulting map's
-steepest stretch is {kss.loc["Wide-range cap 0.93", "steepest_simulated_2pt_stretch_45_55"]:.2f}, against {kss.loc["Capped at 0.45", "steepest_simulated_2pt_stretch_45_55"]:.2f} and
-{kss.loc["Capped at 0.8", "steepest_simulated_2pt_stretch_45_55"]:.2f} for the two-point caps, {kss.loc["Uncapped alternatives (3)", "steepest_simulated_2pt_stretch_45_55"]:.2f} uncapped,
-{kss.loc["Enacted 2025", "steepest_simulated_2pt_stretch_45_55"]:.2f} for the enacted map's cliff and {kss.loc["Typical neutral (5)", "steepest_simulated_2pt_stretch_45_55"]:.2f} for the typical
-neutral maps pooled. It keeps {cw.competitive_avg:.1f} competitive districts, still far above the neutral median, with {int(cw.county_splits)} county splits.
+<p><b class="lead">A cap measured over the whole range comes close.</b> A third search capped the <i>steepest</i> two-point stretch of the seats–votes curve anywhere between 45% and 55%
+at {kneu.loc["neutral median", "steepest_2pt_stretch_45_55"]:.2f} seats per point, the neutral median (a descriptive benchmark, not an optimum). With 4,000 simulated elections per half-point step
+(v1.7, <code>results/round1/steepness_ci.csv</code>), the resulting map's steepest stretch is {r1ci.loc["Wide cap 0.93", "steepest_45_55"]:.2f}
+(90% interval {r1ci.loc["Wide cap 0.93", "ci90_lo"]:.2f}–{r1ci.loc["Wide cap 0.93", "ci90_hi"]:.2f}), slightly above its cap: an overshoot of about 3%.
+Judged on their own measure, the two-point caps overshoot far more: {kb.loc["Capped 0.45", "seats_per_point_48_52"]:.2f} seats per point against 0.45, and
+{kb.loc["Capped 0.8", "seats_per_point_48_52"]:.2f} against 0.8. On the steepest-stretch measure they reach {r1ci.loc["Capped 0.45", "steepest_45_55"]:.2f} and
+{r1ci.loc["Capped 0.8", "steepest_45_55"]:.2f}, against {r1ci.loc["Uncapped alternatives (3)", "steepest_45_55"]:.2f} uncapped,
+{r1ci.loc["Enacted 2025", "steepest_45_55"]:.2f} for the enacted map and {r1ci.loc["Typical neutral (5)", "steepest_45_55"]:.2f} for the typical neutral maps pooled.
+These come from one search per cap, each from two random starts, under this setup only.
+The window matters too: over 45–55% the enacted map's on-paper steepest stretch ({r1loc.loc["Enacted 2025", "steepest_45_55"]:.2f}) is inside the neutral range, but over 40–60% it is
+{r1loc.loc["Enacted 2025", "steepest_40_60"]:.2f}, steeper than {r1loc.loc["Enacted 2025", "steepest_40_60_pctile_in_neutral"]:.2f}% of neutral maps. Its cliff lies beyond 55%. The wide-cap map keeps {cw.competitive_avg:.1f} competitive districts, still far above the neutral median, with {int(cw.county_splits)} county splits.
 It meets the fairness goal with half a seat to spare ({cw.seats_at_50:.1f} Democratic seats at 50/50, inside the one-seat goal), but in simulation Democrats who win the
 statewide vote still lose the seat majority {kb.loc["Wide cap 0.93", "pct_R_lost_vote_won_majority"]:.0f}% of the time. A tighter symmetry tolerance is the next knob to test.</p>
 <p><b class="lead">Knobs that cost little:</b></p>
@@ -342,7 +350,7 @@ which is when redistricting happens anyway.</p>
 <p><b class="lead">The design choices, in one place:</b></p>
 <table><tr><th>Knob</th><th>Options</th><th>What it changes</th></tr>
 <tr><td>Responsiveness target</td><td>neutral median (≈0.45) to ≈1.5 seats per point</td><td>Seat swing per point of vote; size of the winner's bonus; how often the vote loser wins the seats</td></tr>
-<tr><td>How responsiveness is measured</td><td>uniform ±2-point swing, steepest stretch over 45–55%, simulated elections</td><td>Whether the target holds: the ±2-point cap was met on paper only; the 45–55% cap held in simulation</td></tr>
+<tr><td>How responsiveness is measured</td><td>uniform ±2-point swing, steepest stretch over 45–55%, simulated elections</td><td>Whether the target holds: in simulation the ±2-point caps overshot their own measure by 30–70%; the 45–55% cap by about 3%</td></tr>
 <tr><td>Competitive band</td><td>42.5–57.5%, 45–55%, 47.5–52.5%</td><td>The count itself; a narrow band rewards knife-edge seats</td></tr>
 <tr><td>Partisan symmetry</td><td>seats at 50/50 within 0.5 or 1 of 7</td><td>Fairness at a tied vote; 60% of neutral plans are already within 1 seat</td></tr>
 <tr><td>County splits, compactness</td><td>enacted map's values or tighter</td><td>Little effect on competitiveness or fairness among neutral plans</td></tr>
@@ -387,6 +395,7 @@ Every statistic uses exact 2020 precinct data.</li>
 work at Duke, used in <i>Common Cause v. Lewis</i> (2019).</p>
 <h2>Version history</h2>
 <ul class="note">
+<li><b>v1.7, December 31, 2026.</b> Analyses for peer review of the bulletin <i>Outlier by Design</i>, in <code>results/round1/</code>. Section 9 corrected: with more simulated elections the wide-range cap comes close (0.96 against 0.93) rather than holding; caps are described as score penalties; the 40–60% steepness result added. No new map searches; other findings unchanged.</li>
 <li><b>v1.6, December 30, 2026.</b> Section 9 adds a search that caps the steepest two-point stretch of the seats–votes curve over 45–55%; the cap holds in simulated elections, at the cost of fewer competitive districts. Earlier findings unchanged.</li>
 <li><b>v1.5, December 30, 2026.</b> New section 9 on the design knobs: competitiveness vs responsiveness across neutral plans, searches with responsiveness capped at 0.45 and 0.8, what county-split, compactness and band choices cost, and a durability test against population drift, with figures 12 and 13 and <code>results/design_knobs/</code>; later sections renumbered. Earlier findings unchanged.</li>
 <li><b>v1.4, December 30, 2026.</b> New section 8: a search for lawful maps that meet stated neutral goals, three alternative maps and their stress test, with figures 10 and 11 and <code>results/alternatives/</code>; later sections renumbered; the simulator moved to <code>simulator.py</code> (v1.3 results unchanged). Earlier findings unchanged.</li>

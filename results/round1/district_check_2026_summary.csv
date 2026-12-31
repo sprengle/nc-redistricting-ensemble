@@ -1,0 +1,5 @@
+model,rmse_pts,mean_err_pts,max_abs_err_pts,rank_corr,predicted_D_seats,correct_winners_of_14
+Simulator (median),2.225,0.493,4.225,0.749,13,12
+"Uniform swing, 2024 president",1.712,0.573,3.591,0.78,13,10
+"Uniform swing, 2024 governor",1.806,0.47,4.439,0.723,13,12
+"Uniform swing, 14-contest average",2.145,0.586,4.318,0.811,13,12

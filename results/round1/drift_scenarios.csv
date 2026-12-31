@@ -1,0 +1,66 @@
+scenario,scale,map,D_seats_at_50,D_seats_at_55,competitive_avg
+no further drift,0.0,Enacted 2025,3.07,6.57,4.14
+no further drift,0.0,Typical 1,5.86,8.79,5.0
+no further drift,0.0,Typical 2,6.07,9.0,5.36
+no further drift,0.0,Typical 3,5.86,9.14,5.21
+no further drift,0.0,Typical 4,6.36,9.29,5.5
+no further drift,0.0,Typical 5,6.21,9.64,5.21
+no further drift,0.0,Alternative 1,7.14,12.79,11.07
+no further drift,0.0,Alternative 2,6.57,12.57,11.07
+no further drift,0.0,Alternative 3,6.64,12.43,10.93
+no further drift,0.0,Capped 0.45,6.5,12.29,10.0
+no further drift,0.0,Capped 0.8,7.07,12.14,10.71
+no further drift,0.0,Wide cap 0.93,6.5,10.79,9.07
+no further drift,0.0,"Neutral pool (1,000) median",6.07,9.29,5.29
+"half pace, 8 yrs",0.5,Enacted 2025,3.0,6.0,4.71
+"half pace, 8 yrs",0.5,Typical 1,5.5,8.86,4.79
+"half pace, 8 yrs",0.5,Typical 2,5.86,8.79,5.29
+"half pace, 8 yrs",0.5,Typical 3,5.71,9.14,5.0
+"half pace, 8 yrs",0.5,Typical 4,6.0,8.57,4.86
+"half pace, 8 yrs",0.5,Typical 5,5.79,9.29,4.71
+"half pace, 8 yrs",0.5,Alternative 1,7.21,12.5,10.14
+"half pace, 8 yrs",0.5,Alternative 2,6.93,12.43,10.29
+"half pace, 8 yrs",0.5,Alternative 3,6.64,12.21,9.86
+"half pace, 8 yrs",0.5,Capped 0.45,6.14,12.36,9.36
+"half pace, 8 yrs",0.5,Capped 0.8,7.14,11.71,9.07
+"half pace, 8 yrs",0.5,Wide cap 0.93,5.71,10.86,8.36
+"half pace, 8 yrs",0.5,"Neutral pool (1,000) median",6.0,9.07,5.07
+"same pace, 8 yrs (v1.6)",1.0,Enacted 2025,3.0,5.79,4.29
+"same pace, 8 yrs (v1.6)",1.0,Typical 1,5.36,8.93,4.43
+"same pace, 8 yrs (v1.6)",1.0,Typical 2,6.29,8.71,4.71
+"same pace, 8 yrs (v1.6)",1.0,Typical 3,5.71,8.86,4.93
+"same pace, 8 yrs (v1.6)",1.0,Typical 4,6.07,7.93,4.5
+"same pace, 8 yrs (v1.6)",1.0,Typical 5,5.57,8.86,4.5
+"same pace, 8 yrs (v1.6)",1.0,Alternative 1,6.86,11.57,9.29
+"same pace, 8 yrs (v1.6)",1.0,Alternative 2,7.57,12.0,9.86
+"same pace, 8 yrs (v1.6)",1.0,Alternative 3,7.14,11.5,9.43
+"same pace, 8 yrs (v1.6)",1.0,Capped 0.45,6.29,11.86,9.0
+"same pace, 8 yrs (v1.6)",1.0,Capped 0.8,7.14,11.14,8.36
+"same pace, 8 yrs (v1.6)",1.0,Wide cap 0.93,5.43,10.5,7.93
+"same pace, 8 yrs (v1.6)",1.0,"Neutral pool (1,000) median",6.0,8.86,4.86
+"1.5x pace, 8 yrs",1.5,Enacted 2025,3.43,5.93,4.21
+"1.5x pace, 8 yrs",1.5,Typical 1,5.79,8.86,4.14
+"1.5x pace, 8 yrs",1.5,Typical 2,6.64,8.57,4.21
+"1.5x pace, 8 yrs",1.5,Typical 3,6.36,8.57,4.07
+"1.5x pace, 8 yrs",1.5,Typical 4,6.57,7.43,3.5
+"1.5x pace, 8 yrs",1.5,Typical 5,5.93,8.5,3.86
+"1.5x pace, 8 yrs",1.5,Alternative 1,6.57,11.0,8.5
+"1.5x pace, 8 yrs",1.5,Alternative 2,8.43,11.43,9.14
+"1.5x pace, 8 yrs",1.5,Alternative 3,8.0,10.64,8.86
+"1.5x pace, 8 yrs",1.5,Capped 0.45,6.71,11.5,8.21
+"1.5x pace, 8 yrs",1.5,Capped 0.8,7.71,10.5,7.64
+"1.5x pace, 8 yrs",1.5,Wide cap 0.93,5.79,9.93,7.29
+"1.5x pace, 8 yrs",1.5,"Neutral pool (1,000) median",6.43,8.57,4.5
+"reversal, 8 yrs",-1.0,Enacted 2025,3.71,6.5,3.36
+"reversal, 8 yrs",-1.0,Typical 1,6.14,8.57,5.0
+"reversal, 8 yrs",-1.0,Typical 2,6.86,8.43,4.93
+"reversal, 8 yrs",-1.0,Typical 3,6.36,8.36,4.36
+"reversal, 8 yrs",-1.0,Typical 4,7.36,9.29,5.86
+"reversal, 8 yrs",-1.0,Typical 5,6.86,9.43,4.93
+"reversal, 8 yrs",-1.0,Alternative 1,6.64,12.07,10.0
+"reversal, 8 yrs",-1.0,Alternative 2,6.79,12.07,10.14
+"reversal, 8 yrs",-1.0,Alternative 3,6.79,12.14,10.07
+"reversal, 8 yrs",-1.0,Capped 0.45,6.5,11.79,8.43
+"reversal, 8 yrs",-1.0,Capped 0.8,6.79,12.07,9.86
+"reversal, 8 yrs",-1.0,Wide cap 0.93,8.0,10.43,8.71
+"reversal, 8 yrs",-1.0,"Neutral pool (1,000) median",6.57,9.0,4.86
