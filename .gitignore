@@ -4,3 +4,4 @@ __pycache__/
 .ipynb_checkpoints/
 .Rhistory
 .venv/
+results/NC_Redistricting_Ensemble_Report.html
