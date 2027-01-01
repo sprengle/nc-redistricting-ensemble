@@ -47,6 +47,15 @@ out = ["# Online supplement: Outlier by Design",
        "Carolina's 2025 Congressional Map Against 100,000 Neutral Plans*, Prengle Research "
        "Technical Bulletin Series, Special Bulletin. Built by `scripts/build_supplement.py` "
        "from the files named under each table. Section numbers refer to the bulletin.",
+       "",
+       "**Monte Carlo runs.** The bulletin's Table 3 comes from the main stress test "
+       "(`simulate_elections.py`). Tables S2a–S2c come from `review_round1.py`, which draws "
+       "its own simulated elections with its own random seeds (10,000 per row in S2a–S2b); "
+       "S4 comes from `review_round1.py` and `review_round2.py` (20,000 draws for S4c). "
+       "Base-case figures therefore differ slightly between tables, for example the enacted "
+       "map's wrong-winner rate of 85.1% (Table 3), 85.3% (S2a, candidate effects 1×) and "
+       "86.2% (S2c), or mean 2026 seats of 11.86 (Section 4.6) and 11.85 (S4c). These are "
+       "run-to-run differences, not different models.",
        ""]
 
 # ---- S1: typical maps and validation -----------------------------------
@@ -163,9 +172,13 @@ out += ["## Table S4. The November 2026 check (Section 4.6)",
         "", "**S4a. District by district.**", "", md(k), "",
         "**S4b. Model comparison.** All models were given the realized statewide share.",
         "", md(ks), "",
-        "**S4c. Sensitivity to a common House offset** (20,000 simulated elections at 57.69%). "
-        "The 2024 gap is House minus presidential share in the 12 districts where both "
-        "parties' shares lay between 5% and 95%.",
+        "**S4c. Sensitivity to the statewide share** (20,000 simulated elections). Each row "
+        "shifts every district by the stated amount below the realized House share of 57.69%; "
+        "since the check starts from the realized House share, a common House offset is "
+        "already inside it, and these rows measure sensitivity to the share itself. The "
+        "−0.33-point row is the size of the 2024 House-minus-president gap in the 12 districts "
+        "where both parties' shares lay between 5% and 95%. Column labels are as the results "
+        "file names them.",
         "", md(o), "",
         f"Source: `{R1}/district_check_2026.csv`, `{R1}/district_check_2026_summary.csv`, "
         f"`{R2}/offset_2026.csv`.", ""]
@@ -190,6 +203,12 @@ e = e.rename(columns={"chain": "Chain", "n_recorded": "Plans recorded", "ess": "
                       "n_at_least_enacted": "Plans ≥ enacted", "raw_share_pct": "Raw share (%)",
                       "ess_adjusted_95pct_upper_bound_pct": "ESS-adjusted 95% upper bound (%)",
                       "enacted_steepest_40_60": "Enacted steepest stretch, 40–60%"})
+R3 = "results/round3"
+tr = pd.read_csv(f"{R3}/steepness_tail_runs.csv").rename(columns={
+    "chain": "Chain", "n": "Plans", "exceedances": "Plans ≥ enacted", "separate_runs": "Separate runs (gap > 200 steps)",
+    "ess_statistic": "ESS of statistic", "ess_indicator": "ESS of indicator"})
+tb = pd.read_csv(f"{R3}/steepness_tail_bounds.csv").rename(columns={
+    "method": "Method", "upper_95_pct": "95% upper bound (%)", "note": "Note"})
 hrows = []
 for name, h in HASHES.items():
     path = os.path.join(DATA, name)
@@ -198,14 +217,41 @@ for name, h in HASHES.items():
 out += ["## Table S6. Tail probability for the 40–60% steepness, and data provenance (Sections 3.1, 4.5)",
         "",
         "**S6a. Effective sample size of the steepest 2-point stretch over 40–60%** "
-        "(Geyer initial positive sequence, per chain). The upper bound is the 95% Beta "
-        "(Clopper–Pearson) bound on the share of neutral plans at least as steep as the "
-        "enacted map, with the raw count scaled to the effective sample size.",
+        "(Geyer initial positive sequence, per chain). The upper bound is an approximate 95% "
+        "Beta bound on the share of neutral plans at least as steep as the enacted map: the raw "
+        "count is scaled to a fractional effective count, so it is not an exact Clopper–Pearson interval.",
         "", md(e), "",
-        "**S6b. Input data.** Dave's Redistricting App North Carolina 2020 VTD dataset, "
+        "**S6b. Checks that allow for the exceedances' own autocorrelation** (Round 3). The 20 "
+        "exceeding plans fall in a few runs of consecutive plans. The indicator's Geyer ESS is "
+        "unreliable for so rare an event, so exact bounds on thinned samples are reported too; "
+        "they vary with the thinning offset. Together these put the 95% upper bound at about "
+        "0.3% to 0.6%; the bulletin uses the cautious end (steeper than at least 99.4%).",
+        "", md(tr), "", md(tb), "",
+        "**S6c. Input data.** Dave's Redistricting App North Carolina 2020 VTD dataset, "
         "version 08 (package created November 2, 2026), downloaded December 15, 2026.",
         "", md(pd.DataFrame(hrows)), "",
-        f"Source: `{R2}/ess_steepness_40_60.csv`; `scripts/review_round2.py`.", ""]
+        f"Source: `{R2}/ess_steepness_40_60.csv`, `{R3}/steepness_tail_runs.csv`, `{R3}/steepness_tail_bounds.csv`; "
+        "`scripts/review_round2.py`, `scripts/review_round3.py`.", ""]
+
+out += ["## Deferred extensions (Section 7.4)",
+        "",
+        "Reviewers of the bulletin's drafts proposed these extensions; all were deferred to keep the "
+        "bulletin's scope fixed. None is needed for its findings.",
+        "",
+        "- **Cap searches:** many random starts per condition; caps as hard constraints as well as "
+        "penalties; a sweep of window widths; thresholds and competition levels matched across "
+        "conditions; placebo and adversarial objectives; a full factorial of these choices.",
+        "- **Symmetry:** symmetry measured across the competitive range, not only at a tied vote; "
+        "a tighter tolerance; symmetry as a hard constraint.",
+        "- **Simulation:** candidate effects estimated from several election years and with "
+        "incumbency; validation against House results; geographic shocks unlike any past contest.",
+        "- **Enacted-map data:** the 2026 Senate race and precinct-level 2026 House returns once "
+        "available; updated drift projections with new returns and population estimates; a second "
+        "compactness measure; other samplers.",
+        "- **Legal criteria:** Voting Rights Act Section 2 analysis, incumbent residence and "
+        "communities of interest, and near-zero population deviation for any map offered as a "
+        "real plan.",
+        ""]
 
 os.makedirs("docs", exist_ok=True)
 with open(OUT, "w", encoding="utf-8") as f:

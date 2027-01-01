@@ -1,0 +1,7 @@
+method,upper_95_pct,note
+"Approximate Beta bound, ESS of the statistic",0.334,as in review_round2.py
+"Approximate Beta bound, ESS of the indicator",0.041,indicator ESS is unreliable for so rare an event
+"Exact Clopper-Pearson on every 100th plan, median over offsets",0.299,1000 plans per offset
+"Exact Clopper-Pearson on every 100th plan, maximum over offsets",0.628,1000 plans per offset
+"Exact Clopper-Pearson on every 200th plan, median over offsets",0.597,500 plans per offset
+"Exact Clopper-Pearson on every 200th plan, maximum over offsets",1.254,500 plans per offset

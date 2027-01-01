@@ -2,6 +2,8 @@
 
 Supporting tables for Prengle, S. H. (2026), *Outlier by Design: Testing North Carolina's 2025 Congressional Map Against 100,000 Neutral Plans*, Prengle Research Technical Bulletin Series, Special Bulletin. Built by `scripts/build_supplement.py` from the files named under each table. Section numbers refer to the bulletin.
 
+**Monte Carlo runs.** The bulletin's Table 3 comes from the main stress test (`simulate_elections.py`). Tables S2a–S2c come from `review_round1.py`, which draws its own simulated elections with its own random seeds (10,000 per row in S2a–S2b); S4 comes from `review_round1.py` and `review_round2.py` (20,000 draws for S4c). Base-case figures therefore differ slightly between tables, for example the enacted map's wrong-winner rate of 85.1% (Table 3), 85.3% (S2a, candidate effects 1×) and 86.2% (S2c), or mean 2026 seats of 11.86 (Section 4.6) and 11.85 (S4c). These are run-to-run differences, not different models.
+
 ## Table S1. Typical maps and simulator validation (Sections 4.2–4.3)
 
 **Typical maps.** Five plans were chosen from a fresh pool of 1,000 ReCom plans (Part I settings, new seeds) as those whose counts of safe, lean and competitive districts lie closest to the 100,000-plan ensemble median, with county splits, cut edges and 2024 presidential seat counts inside the ensemble's central range. They are illustrations, not a sample; Table S2 reports all 1,000 pool plans.
@@ -137,7 +139,7 @@ Actual 2026 House results from the North Carolina State Board of Elections canva
 | Uniform swing, 2024 governor | 1.806 | 0.47 | 4.439 | 0.723 | 13 | 12 |
 | Uniform swing, 14-contest average | 2.145 | 0.586 | 4.318 | 0.811 | 13 | 12 |
 
-**S4c. Sensitivity to a common House offset** (20,000 simulated elections at 57.69%). The 2024 gap is House minus presidential share in the 12 districts where both parties' shares lay between 5% and 95%.
+**S4c. Sensitivity to the statewide share** (20,000 simulated elections). Each row shifts every district by the stated amount below the realized House share of 57.69%; since the check starts from the realized House share, a common House offset is already inside it, and these rows measure sensitivity to the share itself. The −0.33-point row is the size of the 2024 House-minus-president gap in the 12 districts where both parties' shares lay between 5% and 95%. Column labels are as the results file names them.
 
 | House offset | Offset (pts) | Mean D seats | P(D ≤ 11) (%) | P(D = 11) (%) | P(9–13) (%) |
 |---|---|---|---|---|---|
@@ -192,7 +194,7 @@ Source: `results/round1/drift_scenarios.csv`.
 
 ## Table S6. Tail probability for the 40–60% steepness, and data provenance (Sections 3.1, 4.5)
 
-**S6a. Effective sample size of the steepest 2-point stretch over 40–60%** (Geyer initial positive sequence, per chain). The upper bound is the 95% Beta (Clopper–Pearson) bound on the share of neutral plans at least as steep as the enacted map, with the raw count scaled to the effective sample size.
+**S6a. Effective sample size of the steepest 2-point stretch over 40–60%** (Geyer initial positive sequence, per chain). The upper bound is an approximate 95% Beta bound on the share of neutral plans at least as steep as the enacted map: the raw count is scaled to a fractional effective count, so it is not an exact Clopper–Pearson interval.
 
 | Chain | Plans recorded | Effective sample size | Plans ≥ enacted | Raw share (%) | ESS-adjusted 95% upper bound (%) | Enacted steepest stretch, 40–60% |
 |---|---|---|---|---|---|---|
@@ -200,7 +202,24 @@ Source: `results/round1/drift_scenarios.csv`.
 | chain_22.npz | 50000 | 359.8 | 9 |  |  |  |
 | both | 100000 | 1008.2 | 20 | 0.02 | 0.33 | 2.1428571428571423 |
 
-**S6b. Input data.** Dave's Redistricting App North Carolina 2020 VTD dataset, version 08 (package created November 2, 2026), downloaded December 15, 2026.
+**S6b. Checks that allow for the exceedances' own autocorrelation** (Round 3). The 20 exceeding plans fall in a few runs of consecutive plans. The indicator's Geyer ESS is unreliable for so rare an event, so exact bounds on thinned samples are reported too; they vary with the thinning offset. Together these put the 95% upper bound at about 0.3% to 0.6%; the bulletin uses the cautious end (steeper than at least 99.4%).
+
+| Chain | Plans | Plans ≥ enacted | Separate runs (gap > 200 steps) | ESS of statistic | ESS of indicator |
+|---|---|---|---|---|---|
+| chain_11.npz | 50000 | 11 | 5 | 648.4 | 22005.8 |
+| chain_22.npz | 50000 | 9 | 1 | 359.8 | 5556.4 |
+| both | 100000 | 20 | 6 | 1008.2 | 27562.2 |
+
+| Method | 95% upper bound (%) | Note |
+|---|---|---|
+| Approximate Beta bound, ESS of the statistic | 0.334 | as in review_round2.py |
+| Approximate Beta bound, ESS of the indicator | 0.041 | indicator ESS is unreliable for so rare an event |
+| Exact Clopper-Pearson on every 100th plan, median over offsets | 0.299 | 1000 plans per offset |
+| Exact Clopper-Pearson on every 100th plan, maximum over offsets | 0.628 | 1000 plans per offset |
+| Exact Clopper-Pearson on every 200th plan, median over offsets | 0.597 | 500 plans per offset |
+| Exact Clopper-Pearson on every 200th plan, maximum over offsets | 1.254 | 500 plans per offset |
+
+**S6c. Input data.** Dave's Redistricting App North Carolina 2020 VTD dataset, version 08 (package created November 2, 2026), downloaded December 15, 2026.
 
 | File | SHA-256 | Check on this machine |
 |---|---|---|
@@ -208,4 +227,14 @@ Source: `results/round1/drift_scenarios.csv`.
 | `election_data_NC.v08.csv` | `fe9ce944a5be7562ce855e4b54b6f2480f85c5af70dcae9032f6438f1ed1c553` | matches |
 | `NC_2020_graph.json` | `82c3da6cdd3e2040be708012e37bb3efc9d3139d58ced362eb09a3ff72d93c91` | matches |
 
-Source: `results/round2/ess_steepness_40_60.csv`; `scripts/review_round2.py`.
+Source: `results/round2/ess_steepness_40_60.csv`, `results/round3/steepness_tail_runs.csv`, `results/round3/steepness_tail_bounds.csv`; `scripts/review_round2.py`, `scripts/review_round3.py`.
+
+## Deferred extensions (Section 7.4)
+
+Reviewers of the bulletin's drafts proposed these extensions; all were deferred to keep the bulletin's scope fixed. None is needed for its findings.
+
+- **Cap searches:** many random starts per condition; caps as hard constraints as well as penalties; a sweep of window widths; thresholds and competition levels matched across conditions; placebo and adversarial objectives; a full factorial of these choices.
+- **Symmetry:** symmetry measured across the competitive range, not only at a tied vote; a tighter tolerance; symmetry as a hard constraint.
+- **Simulation:** candidate effects estimated from several election years and with incumbency; validation against House results; geographic shocks unlike any past contest.
+- **Enacted-map data:** the 2026 Senate race and precinct-level 2026 House returns once available; updated drift projections with new returns and population estimates; a second compactness measure; other samplers.
+- **Legal criteria:** Voting Rights Act Section 2 analysis, incumbent residence and communities of interest, and near-zero population deviation for any map offered as a real plan.

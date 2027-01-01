@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.8.1 — January 1, 2027
+
+Check for Round 3 peer review of the bulletin *Outlier by Design*. No new map searches; earlier results unchanged.
+
+- New script `scripts/review_round3.py`; results in `results/round3/`. The 20 neutral plans as steep as the enacted map over 40–60% fall in 6 runs of consecutive plans. Bounds that allow for this autocorrelation put the share at about 0.3% to 0.6%; the report now says "steeper than at least 99.4%" in place of 99.7%.
+- Supplement: note on which Monte Carlo run lies behind each table; S4c recaptioned as sensitivity to the statewide share; S6b adds the Round 3 checks, and the S6a bound is labelled approximate; new "Deferred extensions" section.
+
 ## v1.8 — December 31, 2026
 
 Checks for Round 2 peer review of the bulletin *Outlier by Design*, and its online supplement. No new map searches; v1.7 results are unchanged.
