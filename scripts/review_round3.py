@@ -2,7 +2,7 @@
 
 Reviewer R1 asked for the tail bound on the 40-60% steepest stretch to allow for the
 autocorrelation of the exceedance indicator itself, not only of the steepness statistic.
-Writes results/round3/steepness_tail_checks.csv with:
+Writes results/round3/steepness_tail_runs.csv and results/round3/steepness_tail_bounds.csv with:
   - the ESS of the steepness statistic and of the exceedance indicator, per chain and pooled;
   - the number of exceedances and of separate runs of consecutive exceeding plans (gap > 200 steps);
   - approximate ESS-scaled 95% Beta bounds (count scaled to a fractional effective count);

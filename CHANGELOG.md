@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.8.2 — January 1, 2027
+
+Figures for the final bulletin. No new analyses; all results unchanged.
+
+- New script `scripts/bulletin_figures.py` draws the bulletin's Figures 1–3 from saved results into `results/bulletin_figures/`: the district fingerprint (2024 president, 100,000 neutral plans), the seats–votes curve with the November 2026 result, and the on-paper curves of the two capped maps with both measurement windows.
+- `scripts/review_round3.py`: header comment now names the two files it writes.
+
 ## v1.8.1 — January 1, 2027
 
 Check for Round 3 peer review of the bulletin *Outlier by Design*. No new map searches; earlier results unchanged.
