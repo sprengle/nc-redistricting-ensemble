@@ -4,6 +4,10 @@
 
 Prepared by Scott Prengle, Raleigh, NC · December 2026 · Version 1.8.2 ([changelog](CHANGELOG.md)) · [Online supplement to the bulletin](docs/supplement.md)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25900767.svg)](https://doi.org/10.5281/zenodo.25900767)
+
+**How to cite.** The bulletin: Prengle, S. H. (2027). *Outlier by Design: Testing North Carolina's 2025 Congressional Map Against 100,000 Neutral Plans*. Prengle Research Technical Bulletin Series, Special Bulletin. [doi:10.5281/zenodo.25901790](https://doi.org/10.5281/zenodo.25901790). The code and data behind it (version 1.8.2): [doi:10.5281/zenodo.25900768](https://doi.org/10.5281/zenodo.25900768); all versions: [doi:10.5281/zenodo.25900767](https://doi.org/10.5281/zenodo.25900767).
+
 ![Seats won under 14 statewide contests: enacted map vs neutral ensemble](results/fig3_all_elections.png)
 
 This repository contains everything needed to check, reproduce or extend an ensemble analysis of North Carolina's 2025 enacted congressional map (S.L. 2023-145 as amended by S.L. 2025-95 / Senate Bill 249, ratified October 22, 2025). It uses only public data and open-source software.

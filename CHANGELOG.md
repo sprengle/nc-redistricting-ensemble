@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — January 2, 2027
+
+- README: Zenodo DOI badge and a "How to cite" line for the bulletin (doi:10.5281/zenodo.25901790) and for this code (v1.8.2: doi:10.5281/zenodo.25900768; all versions: doi:10.5281/zenodo.25900767). No code or results changed.
+
 ## v1.8.2 — January 1, 2027
 
 Figures for the final bulletin. No new analyses; all results unchanged.
